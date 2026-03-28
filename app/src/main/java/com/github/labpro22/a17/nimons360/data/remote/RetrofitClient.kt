@@ -10,8 +10,6 @@ import retrofit2.Retrofit
 
 object RetrofitClient {
     private const val BASE_URL = "https://mad.labpro.hmif.dev/"
-    private val json = Json { ignoreUnknownKeys = true }
-
     private val logging = HttpLoggingInterceptor().apply {
         // Only log the BODY in debug. In production, log NOTHING.
         level = if (BuildConfig.DEBUG) {
@@ -25,6 +23,11 @@ object RetrofitClient {
         OkHttpClient.Builder()
             .addInterceptor(logging)
             .build()
+    }
+
+    val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
     }
 
     val instance: ApiService by lazy {

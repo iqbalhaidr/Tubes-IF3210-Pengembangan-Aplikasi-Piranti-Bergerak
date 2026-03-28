@@ -1,6 +1,7 @@
 package com.github.labpro22.a17.nimons360.ui.login
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,6 +17,7 @@ import androidx.compose.ui.viewinterop.AndroidViewBinding
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
+import com.github.labpro22.a17.nimons360.data.remote.model.ErrorResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginRequest
 import com.github.labpro22.a17.nimons360.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
@@ -30,21 +32,41 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
         AndroidViewBinding(FragmentLoginBinding::inflate) {
             loginButton.isEnabled = !isLoading
 
-            loginButton.setOnClickListener {
+            loginButton.setOnClickListener { view ->
+                val context = view.context
                 isLoading = true
+
+                val email = emailEdit.text.toString().trim()
+                val password = passwordEdit.text.toString()
 
                 scope.launch {
                     try {
-                        val request = LoginRequest(email = "13523063@std.stei.itb.ac.id", password = "13523063")
+                        val request = LoginRequest(email, password)
                         val response = RetrofitClient.instance.login(request)
 
                         tokenManager.saveToken(response.data.token)
                         navController.navigate("home") {
                             popUpTo("login") { inclusive = true }
                         }
+                        
+                        Toast.makeText(context, "Welcome back ${response.data.user.fullName}", Toast.LENGTH_SHORT).show()
+                    } catch (e: retrofit2.HttpException) {
+                        isLoading = false
+
+                        val errorJson = e.response()?.errorBody()?.string()
+                        val errorMessage = try {
+                            val errorBody = RetrofitClient.json.decodeFromString<ErrorResponse>(errorJson!!)
+                            errorBody.error.message
+                        } catch (e: Exception) {
+                            "An unexpected error occurred"
+                        }
+
+                        Log.e("LOGIN_ERROR", "Server response $errorMessage")
+                        Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
                     } catch (_: Exception) {
                         isLoading = false
-                        // TODO: Show error
+                        Log.e("LOGIN_ERROR", "Check your connection")
+                        Toast.makeText(context, "Unknown error. Check your connection", Toast.LENGTH_LONG).show()
                     }
                 }
             }
