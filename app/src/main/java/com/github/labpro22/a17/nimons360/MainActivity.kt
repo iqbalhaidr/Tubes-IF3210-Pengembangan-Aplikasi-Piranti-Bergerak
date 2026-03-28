@@ -10,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -20,21 +19,23 @@ import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 
 class MainActivity : ComponentActivity() {
+    private val tokenManager by lazy { TokenManager(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val tokenManager = TokenManager(this)
 
         setContent {
-            val tokenState by tokenManager.tokenFlow.collectAsState(initial = "LOADING")
+            val tokenState = tokenManager.tokenFlow.collectAsState(initial = "LOADING")
+            val currentState = tokenState.value
 
             MaterialTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    when (tokenState) {
+                    when (currentState) {
                         "LOADING" -> {
                             SplashScreen()
                         }
                         else -> {
-                            val token = tokenState
+                            val token = currentState
                             val isValid = tokenManager.isTokenValid(token)
                             AppNavigation(tokenManager, isValid)
                         }

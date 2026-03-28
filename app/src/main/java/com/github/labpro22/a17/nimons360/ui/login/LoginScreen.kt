@@ -1,5 +1,6 @@
 package com.github.labpro22.a17.nimons360.ui.login
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -14,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidViewBinding
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
+import com.github.labpro22.a17.nimons360.data.remote.model.LoginRequest
 import com.github.labpro22.a17.nimons360.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
 
@@ -32,9 +35,10 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
 
                 scope.launch {
                     try {
-                        // TODO: Call backend
-                        tokenManager.saveToken("header.payload.signature")
+                        val request = LoginRequest(email = "13523063@std.stei.itb.ac.id", password = "13523063")
+                        val response = RetrofitClient.instance.login(request)
 
+                        tokenManager.saveToken(response.data.token)
                         navController.navigate("home") {
                             popUpTo("login") { inclusive = true }
                         }
