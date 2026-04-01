@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
+import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 
 class MainActivity : ComponentActivity() {
     private val tokenManager by lazy { TokenManager(this) }
@@ -56,14 +57,15 @@ fun SplashScreen() {
 @Composable
 fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
     val navController = rememberNavController()
-    val startDestination = if (isTokenValid) "home" else "login"
+    val startDestination = if (isTokenValid) "main" else "login"
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
             LoginScreen(navController, tokenManager)
         }
-        composable("home") {
-            // === HOME ===
+        composable("main") {
+            MainScreen(tokenManager = tokenManager, navController = navController)
         }
+        // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
     }
 }
