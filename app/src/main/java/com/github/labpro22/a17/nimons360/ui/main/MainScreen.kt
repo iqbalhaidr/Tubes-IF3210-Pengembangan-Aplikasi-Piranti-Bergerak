@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.ui.families.FamiliesScreen
 import com.github.labpro22.a17.nimons360.ui.home.HomeScreen
 import com.github.labpro22.a17.nimons360.ui.home.HomeViewModel
 
@@ -140,7 +141,7 @@ fun MainScreen(
 
                 // TODO : Map dan Families
                 1 -> PlaceholderScreen("Map — coming soon")
-                2 -> PlaceholderScreen("Families — coming soon")
+                2 -> FamiliesScreen()
             }
         }
     }
