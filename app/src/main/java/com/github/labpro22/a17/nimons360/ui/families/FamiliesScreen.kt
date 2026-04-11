@@ -1,7 +1,6 @@
 package com.github.labpro22.a17.nimons360.ui.families
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,18 +24,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.github.labpro22.a17.nimons360.ui.components.SearchBar
 import com.github.labpro22.a17.nimons360.ui.components.ToggleButton
-import com.github.labpro22.a17.nimons360.R
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.ui.tooling.preview.Preview
+import coil.compose.AsyncImage
 
 @Preview(showBackground=true, backgroundColor = 0xffffff)
 @Composable
@@ -71,15 +70,17 @@ fun FamiliesScreen(
                 viewModel = viewModel,
                 headerTitle = "PINNED",
                 families = pinnedFamily,
-                isPinned = true
+                isPinned = true,
+                emptyMessage = null
             )
             familyItemGroup(
                 viewModel = viewModel,
                 headerTitle = "ALL FAMILIES",
                 families = unpinnedFamily,
-                isPinned = false
+                isPinned = false,
+                emptyMessage = if (pinnedFamily.isEmpty()) "Belum ada Family..." else "Semua Family dipin"
             )
-            item { Spacer(modifier = Modifier.height(8.dp)) }
+            item("END_SPACER") { Spacer(modifier = Modifier.height(8.dp).animateItem()) }
         }
     }
 }
@@ -89,11 +90,27 @@ fun LazyListScope.familyItemGroup(
     viewModel: FamiliesViewModel,
     headerTitle: String,
     families: List<FamilyUIModel>,
-    isPinned: Boolean
+    isPinned: Boolean,
+    emptyMessage: String?
 ) {
-    item { Spacer(modifier = Modifier.height(8.dp)) }
-    item { Text(headerTitle, color = Color.DarkGray) }
-    item { Spacer(modifier = Modifier.height(8.dp)) }
+    if (families.isEmpty() && emptyMessage == null)
+        return
+    item(key = "${headerTitle}_topSpacer") { Spacer(modifier = Modifier.height(8.dp).animateItem()) }
+    item(key = "${headerTitle}_title") { Text(headerTitle, color = Color.DarkGray, modifier = Modifier.animateItem()) }
+    item(key = "${headerTitle}_bottomSpacer") { Spacer(modifier = Modifier.height(8.dp).animateItem()) }
+
+    if (families.isEmpty()) {
+        item(key = "${headerTitle}_emptyMsg") {
+            Column(modifier = Modifier.padding(16.dp).fillMaxWidth().animateItem()) {
+                Text(
+                    emptyMessage?:"",
+                    color = Color.LightGray,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            }
+        }
+    }
+
     itemsIndexed(
         families,
         {_, family -> family.id }
@@ -114,7 +131,6 @@ fun LazyListScope.familyItemGroup(
 
 @Composable
 fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, isPinned: Boolean, isFirst: Boolean, isLast: Boolean, modifier: Modifier = Modifier) {
-    val painter = painterResource(R.drawable.family_icon_1)
     val cornerRadius = 12.dp
     val shape = when {
         isFirst && isLast -> RoundedCornerShape(cornerRadius)
@@ -133,7 +149,11 @@ fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, isPinned: Bo
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier.padding(8.dp, 16.dp)
         ) {
-            Image(painter, contentDescription = null, modifier = Modifier.padding(8.dp).size(24.dp))
+            AsyncImage(
+                model = family.iconUrl,
+                contentDescription = family.name,
+                modifier = Modifier.padding(8.dp).size(32.dp)
+            )
             Text(family.name, Modifier.weight(1f))
             Icon(
                 imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
