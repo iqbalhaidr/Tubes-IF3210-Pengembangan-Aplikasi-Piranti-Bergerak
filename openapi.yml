@@ -1,0 +1,643 @@
+openapi: 3.0.3
+info:
+  title: Nimons360 API
+  description: REST API for the Nimons360 mobile application (MAD Lab Pro).
+  version: 1.0.0
+
+servers:
+  - url: https://mad.labpro.hmif.dev
+    description: Production server
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ─── Error ───────────────────────────────────────────────────────────────
+    ErrorDetail:
+      type: object
+      properties:
+        code:
+          type: string
+          example: UNAUTHORIZED
+        message:
+          type: string
+          example: Invalid credentials.
+      required: [code, message]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+      required: [error]
+
+    # ─── Auth ─────────────────────────────────────────────────────────────────
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: 13522084@std.stei.itb.ac.id
+        password:
+          type: string
+          example: "13522084"
+      required: [email, password]
+
+    UserBasic:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12
+        nim:
+          type: string
+          example: "13522084"
+        email:
+          type: string
+          format: email
+          example: 13522084@std.stei.itb.ac.id
+        fullName:
+          type: string
+          example: Dhafin Fawwaz Ikramullah
+      required: [id, nim, email, fullName]
+
+    LoginData:
+      type: object
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        expiresAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        user:
+          $ref: "#/components/schemas/UserBasic"
+      required: [token, expiresAt, user]
+
+    LoginResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/LoginData"
+      required: [data]
+
+    # ─── User ─────────────────────────────────────────────────────────────────
+    UserProfile:
+      allOf:
+        - $ref: "#/components/schemas/UserBasic"
+        - type: object
+          properties:
+            createdAt:
+              type: string
+              format: date-time
+              example: "2026-03-15T10:00:00Z"
+            updatedAt:
+              type: string
+              format: date-time
+              example: "2026-03-15T10:00:00Z"
+          required: [createdAt, updatedAt]
+
+    UserProfileResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/UserProfile"
+      required: [data]
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          example: Dhafin Fawwaz Ikramullah
+      required: [fullName]
+
+    # ─── Family ───────────────────────────────────────────────────────────────
+    FamilyIcon:
+      type: string
+      format: uri
+      description: Must be one of the valid icon URLs provided by the server.
+      example: https://mad.labpro.hmif.dev/assets/family_icon_1.png
+
+    FamilySummary:
+      type: object
+      description: Basic family info returned by GET /api/families.
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: IF3210 Squad
+        iconUrl:
+          $ref: "#/components/schemas/FamilyIcon"
+      required: [id, name, iconUrl]
+
+    FamilySummaryListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/FamilySummary"
+      required: [data]
+
+    MemberCensored:
+      type: object
+      description: Member info with censored name and email (for non-members).
+      properties:
+        fullName:
+          type: string
+          example: "D********* T*********"
+        email:
+          type: string
+          example: "********@std.stei.itb.ac.id"
+      required: [fullName, email]
+
+    MemberFull:
+      type: object
+      description: Full member info (for members of the family).
+      properties:
+        fullName:
+          type: string
+          example: Dewantoro Triatmojo
+        email:
+          type: string
+          format: email
+          example: 13522011@std.stei.itb.ac.id
+      required: [fullName, email]
+
+    MemberWithJoinDate:
+      type: object
+      description: Member with join timestamp (returned in /api/me/families).
+      properties:
+        id:
+          type: integer
+          example: 12
+        fullName:
+          type: string
+          example: Dhafin Fawwaz Ikramullah
+        email:
+          type: string
+          format: email
+          example: 13522084@std.stei.itb.ac.id
+        joinedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+      required: [id, fullName, email, joinedAt]
+
+    MyFamily:
+      type: object
+      description: Family detail for families the current user has joined.
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: IF3210 Squad
+        iconUrl:
+          $ref: "#/components/schemas/FamilyIcon"
+        familyCode:
+          type: string
+          example: ABCDEF
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemberWithJoinDate"
+      required: [id, name, iconUrl, familyCode, createdAt, updatedAt, members]
+
+    MyFamilyListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MyFamily"
+      required: [data]
+
+    DiscoverFamily:
+      type: object
+      description: Random family with censored member info for discovery.
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: IF3210 Squad
+        iconUrl:
+          $ref: "#/components/schemas/FamilyIcon"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemberCensored"
+      required: [id, name, iconUrl, createdAt, members]
+
+    DiscoverFamilyListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiscoverFamily"
+          maxItems: 5
+      required: [data]
+
+    FamilyDetail:
+      type: object
+      description: >
+        Family detail. When isMember is true, familyCode is present and member
+        names/emails are unmasked. When isMember is false, familyCode is null
+        and member info is censored.
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: IF3210 Squad
+        iconUrl:
+          $ref: "#/components/schemas/FamilyIcon"
+        isMember:
+          type: boolean
+          example: true
+        familyCode:
+          type: string
+          nullable: true
+          example: ABC123
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemberFull"
+      required: [id, name, iconUrl, isMember, createdAt, updatedAt, members]
+
+    FamilyDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/FamilyDetail"
+      required: [data]
+
+    CreateFamilyRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: IF3210 Squad
+        iconUrl:
+          $ref: "#/components/schemas/FamilyIcon"
+      required: [name, iconUrl]
+
+    CreateFamilyResponse:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/FamilyDetail"
+      required: [data]
+
+    JoinFamilyRequest:
+      type: object
+      properties:
+        familyId:
+          type: integer
+          example: 41
+        familyCode:
+          type: string
+          example: ABC123
+      required: [familyId, familyCode]
+
+    JoinFamilyResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            joined:
+              type: boolean
+              example: true
+          required: [joined]
+      required: [data]
+
+    LeaveFamilyRequest:
+      type: object
+      properties:
+        familyId:
+          type: integer
+          example: 41
+      required: [familyId]
+
+    LeaveFamilyResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            left:
+              type: boolean
+              example: true
+          required: [left]
+      required: [data]
+
+# ─── Paths ────────────────────────────────────────────────────────────────────
+paths:
+  /api/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      description: Authenticate with email and password. Returns a JWT token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/me:
+    get:
+      tags: [User]
+      summary: Get user profile
+      description: Returns the profile of the currently authenticated user.
+      responses:
+        "200":
+          description: Profile retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    patch:
+      tags: [User]
+      summary: Update user profile
+      description: Updates the full name of the currently authenticated user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Profile updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "400":
+          description: Bad request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/families:
+    get:
+      tags: [Families]
+      summary: Get all families
+      description: Returns a list of all families with basic info (id, name, iconUrl).
+      responses:
+        "200":
+          description: List of all families.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilySummaryListResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      tags: [Families]
+      summary: Create a new family
+      description: Creates a new family. The creator automatically becomes a member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFamilyRequest"
+      responses:
+        "201":
+          description: Family created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateFamilyResponse"
+        "400":
+          description: Bad request (e.g. invalid iconUrl).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/families/discover:
+    get:
+      tags: [Families]
+      summary: Discover 5 random families
+      description: Returns 5 random families the user has not yet joined. Member info is censored.
+      responses:
+        "200":
+          description: 5 random families for discovery.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiscoverFamilyListResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/families/join:
+    post:
+      tags: [Families]
+      summary: Join a family
+      description: Join a family using its ID and family code.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinFamilyRequest"
+      responses:
+        "200":
+          description: Successfully joined the family.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoinFamilyResponse"
+        "400":
+          description: Bad request (e.g. wrong family code or already a member).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Family not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/families/leave:
+    post:
+      tags: [Families]
+      summary: Leave a family
+      description: Remove the current user from a family they are a member of.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaveFamilyRequest"
+      responses:
+        "200":
+          description: Successfully left the family.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaveFamilyResponse"
+        "400":
+          description: Bad request (e.g. not a member).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Family not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/me/families:
+    get:
+      tags: [User]
+      summary: Get my families
+      description: Returns all families the current user has joined, including family codes and full member details.
+      responses:
+        "200":
+          description: List of joined families.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyFamilyListResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/families/{familyId}:
+    get:
+      tags: [Families]
+      summary: Get family detail
+      description: >
+        Returns detailed info for a specific family. If the user is a member,
+        the response includes the familyCode and unmasked member names/emails.
+        Otherwise member info is censored.
+      parameters:
+        - name: familyId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 41
+      responses:
+        "200":
+          description: Family detail (member or non-member view).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FamilyDetailResponse"
+        "401":
+          description: Unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Family not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
