@@ -42,7 +42,7 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
                 scope.launch {
                     try {
                         val request = LoginRequest(email, password)
-                        val response = RetrofitClient.instance.login(request)
+                        val response = RetrofitClient.getInstance(tokenManager).login(request)
 
                         tokenManager.saveToken(response.data.token)
                         navController.navigate("main") {

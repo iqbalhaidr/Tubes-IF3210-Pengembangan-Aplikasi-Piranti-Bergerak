@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.github.labpro22.a17.nimons360.data.remote.ApiService
 import com.github.labpro22.a17.nimons360.data.remote.model.Family
 import com.github.labpro22.a17.nimons360.data.remote.model.FamilyMember
 
@@ -71,6 +72,7 @@ private fun colorForName(name: String): Color {
 @Composable
 fun HomeScreen(
     token: String,
+    apiService: ApiService,
     viewModel: HomeViewModel,
     onNavigateToFamilyDetail: (familyId: Int) -> Unit,
     onSessionExpired: () -> Unit,
@@ -80,7 +82,7 @@ fun HomeScreen(
 
     // Fetch data
     LaunchedEffect(token) {
-        viewModel.loadData(token)
+        viewModel.loadData(apiService)
     }
 
     // Listen one-time events from ViewModel
@@ -114,7 +116,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Button(onClick = { viewModel.loadData(token) }) {
+                    Button(onClick = { viewModel.loadData(apiService) }) {
                         Text("Coba Lagi")
                     }
                 }

@@ -3,10 +3,9 @@ package com.github.labpro22.a17.nimons360.ui.families
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.local.dao.FamilyDao
 import com.github.labpro22.a17.nimons360.data.local.entity.PinnedFamilyEntity
-import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
+import com.github.labpro22.a17.nimons360.data.remote.ApiService
 import com.github.labpro22.a17.nimons360.data.remote.model.Family
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -29,7 +27,7 @@ data class FamilyUIModel(
 
 class FamiliesViewModel(
     private val familyDao: FamilyDao,
-    private val tokenManager: TokenManager
+    private val apiService: ApiService
 ): ViewModel() {
     init {
         loadFamilies()
@@ -88,12 +86,8 @@ class FamiliesViewModel(
     // FETCH
     fun loadFamilies() {
         viewModelScope.launch {
-            val apiService = RetrofitClient.instance
-            val token = tokenManager.tokenFlow.first()
-            val bearer = "Bearer $token"
-
-            val resultAsync = async { runCatching { apiService.getAllFamilies(bearer) } }
-            val myFamilyResultAsync = async { runCatching { apiService.getMyFamilies(bearer) } }
+            val resultAsync = async { runCatching { apiService.getAllFamilies() } }
+            val myFamilyResultAsync = async { runCatching { apiService.getMyFamilies() } }
 
             val result = resultAsync.await()
             val myFamilyResult = myFamilyResultAsync.await()

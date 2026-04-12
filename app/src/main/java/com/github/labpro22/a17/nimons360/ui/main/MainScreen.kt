@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.local.DatabaseModule
+import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesScreen
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModel
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModelFactory
@@ -59,15 +60,15 @@ fun MainScreen(
     val token by tokenManager.tokenFlow.collectAsState(initial = null)
     val context = LocalContext.current
     
-    var selectedTab by remember { mutableIntStateOf(0) }
-
+    val apiService = RetrofitClient.getInstance(tokenManager)
     val familyDao = remember { DatabaseModule.getDatabase(context).familyDao() }
 
     val homeViewModel: HomeViewModel = viewModel()
     val familiesViewModel: FamiliesViewModel = viewModel(
-        factory = FamiliesViewModelFactory(familyDao, tokenManager)
+        factory = FamiliesViewModelFactory(familyDao, apiService)
     )
 
+    var selectedTab by remember { mutableIntStateOf(0) }
     val navItems = listOf(
         NavItem("Home", Icons.Filled.Home),
         NavItem("Map", Icons.Filled.LocationOn),
@@ -137,6 +138,7 @@ fun MainScreen(
             when (selectedTab) {
                 0 -> HomeScreen(
                     token = currentToken,
+                    apiService = apiService,
                     viewModel = homeViewModel,
                     onNavigateToFamilyDetail = { familyId ->
                         navController.navigate("family_detail/$familyId")
