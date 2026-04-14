@@ -33,12 +33,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.local.DatabaseModule
+import com.github.labpro22.a17.nimons360.ui.families.FamiliesScreen
+import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModel
+import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModelFactory
 import com.github.labpro22.a17.nimons360.ui.home.HomeScreen
 import com.github.labpro22.a17.nimons360.ui.home.HomeViewModel
 
@@ -52,10 +57,16 @@ fun MainScreen(
 ) {
     // Collect token from DataStore
     val token by tokenManager.tokenFlow.collectAsState(initial = null)
+    val context = LocalContext.current
     
     var selectedTab by remember { mutableIntStateOf(0) }
 
+    val familyDao = remember { DatabaseModule.getDatabase(context).familyDao() }
+
     val homeViewModel: HomeViewModel = viewModel()
+    val familiesViewModel: FamiliesViewModel = viewModel(
+        factory = FamiliesViewModelFactory(familyDao, tokenManager)
+    )
 
     val navItems = listOf(
         NavItem("Home", Icons.Filled.Home),
@@ -140,7 +151,9 @@ fun MainScreen(
 
                 // TODO : Map dan Families
                 1 -> PlaceholderScreen("Map — coming soon")
-                2 -> PlaceholderScreen("Families — coming soon")
+                2 -> FamiliesScreen(
+                    familiesViewModel
+                )
             }
         }
     }
