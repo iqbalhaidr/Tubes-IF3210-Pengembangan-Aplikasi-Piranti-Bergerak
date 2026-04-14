@@ -18,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
+import com.github.labpro22.a17.nimons360.ui.profile.ProfileScreen
 
 class MainActivity : ComponentActivity() {
     private val tokenManager by lazy { TokenManager(this) }
@@ -66,6 +67,14 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
         composable("main") {
             MainScreen(tokenManager = tokenManager, navController = navController)
         }
-        // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
+        composable("profile") {
+            val token = tokenManager.tokenFlow.collectAsState(initial = null).value ?: return@composable
+            ProfileScreen(
+                token = token,
+                tokenManager = tokenManager,
+                navController = navController
+            )
+        }
+        // TODO: tambah routes lain (family_detail/{id}, create_family)
     }
 }

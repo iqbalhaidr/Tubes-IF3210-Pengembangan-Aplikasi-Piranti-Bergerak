@@ -50,9 +50,9 @@ fun MainScreen(
     tokenManager: TokenManager,
     navController: NavController
 ) {
-    // Collect token from DataStore
     val token by tokenManager.tokenFlow.collectAsState(initial = null)
-    
+    val userName by tokenManager.userNameFlow.collectAsState(initial = "")
+
     var selectedTab by remember { mutableIntStateOf(0) }
 
     val homeViewModel: HomeViewModel = viewModel()
@@ -76,10 +76,8 @@ fun MainScreen(
                     )
                 },
                 actions = {
-                    // User Avatar
-                    // TODO: Change "?" with user initial name from API /me
                     UserAvatar(
-                        initial = "?",
+                        initial = userName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                         modifier = Modifier
                             .padding(end = 12.dp)
                             .clickable { navController.navigate("profile") }

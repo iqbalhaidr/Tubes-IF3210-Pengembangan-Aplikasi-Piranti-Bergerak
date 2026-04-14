@@ -14,6 +14,8 @@ private val Context.dataStore by preferencesDataStore(name = "auth_prefs")
 class TokenManager(private val context: Context) {
     private val cryptoManager = CryptoManager()
     private val jwtKey = stringPreferencesKey("encrypted_jwt")
+    private val userNameKey = stringPreferencesKey("user_name")
+    private val userEmailKey = stringPreferencesKey("user_email")
 
     suspend fun saveToken(token: String) {
         val encrypted = cryptoManager.encrypt(token)
@@ -53,7 +55,26 @@ class TokenManager(private val context: Context) {
         }
     }
 
+    suspend fun saveUserInfo(name: String, email: String) {
+        context.dataStore.edit {
+            it[userNameKey] = name
+            it[userEmailKey] = email
+        }
+    }
+
+    val userNameFlow: Flow<String> = context.dataStore.data.map { prefs ->
+        prefs[userNameKey] ?: ""
+    }
+
+    val userEmailFlow: Flow<String> = context.dataStore.data.map { prefs ->
+        prefs[userEmailKey] ?: ""
+    }
+
     suspend fun clearToken() {
-        context.dataStore.edit { it.remove(jwtKey) }
+        context.dataStore.edit {
+            it.remove(jwtKey)
+            it.remove(userNameKey)
+            it.remove(userEmailKey)
+        }
     }
 }
