@@ -46,3 +46,31 @@ data class FamilyListResponse(
 data class FamilyDetailResponse(
     val data: Family
 )
+
+@Serializable
+data class ActionResponse(
+    val data: ActionData
+)
+
+@Serializable
+data class ActionData(
+    val joined: Boolean? = null,
+    val left: Boolean? = null
+)
+
+@Serializable
+data class CreateFamilyRequest(
+    val name: String,
+    val iconUrl: String
+)
+
+@Serializable
+data class JoinFamilyRequest(
+    val familyId: Int,
+    val familyCode: String
+)
+
+@Serializable
+data class LeaveFamilyRequest(
+    val familyId: Int
+)

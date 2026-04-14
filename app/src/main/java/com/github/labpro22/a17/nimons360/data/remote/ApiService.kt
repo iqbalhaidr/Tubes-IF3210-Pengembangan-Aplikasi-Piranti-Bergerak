@@ -4,6 +4,7 @@ import com.github.labpro22.a17.nimons360.data.remote.model.FamilyDetailResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.FamilyListResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginRequest
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginResponse
+import com.github.labpro22.a17.nimons360.data.remote.model.CreateFamilyRequest
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -54,5 +55,11 @@ interface ApiService {
     suspend fun getFamilyDetail(
         @Header("Authorization") token: String,
         @Path("familyId") familyId: Int
+    ): FamilyDetailResponse
+
+    @POST("api/families")
+    suspend fun createFamily(
+        @Header("Authorization") token: String,
+        @Body request: CreateFamilyRequest
     ): FamilyDetailResponse
 }
