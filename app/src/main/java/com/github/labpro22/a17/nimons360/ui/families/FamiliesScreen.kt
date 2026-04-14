@@ -24,7 +24,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,15 +32,7 @@ import com.github.labpro22.a17.nimons360.ui.components.SearchBar
 import com.github.labpro22.a17.nimons360.ui.components.ToggleButton
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
-import androidx.compose.ui.tooling.preview.Preview
 import coil.compose.AsyncImage
-
-@Preview(showBackground=true, backgroundColor = 0xffffff)
-@Composable
-fun Preview() {
-    FamiliesScreen()
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -80,7 +71,7 @@ fun FamiliesScreen(
                 isPinned = false,
                 emptyMessage = if (pinnedFamily.isEmpty()) "Belum ada Family..." else "Semua Family dipin"
             )
-            item("END_SPACER") { Spacer(modifier = Modifier.height(8.dp).animateItem()) }
+            item("END_SPACER") { Spacer(modifier = Modifier.height(100.dp).animateItem()) }
         }
     }
 }
