@@ -1,8 +1,11 @@
 package com.github.labpro22.a17.nimons360
 
+import android.Manifest
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,6 +29,8 @@ class MainActivity : ComponentActivity() {
         TokenManager.init(this)
         super.onCreate(savedInstanceState)
 
+        checkAndRequestPermissions()
+
         setContent {
             val tokenState = TokenManager.tokenFlow.collectAsState(initial = "LOADING")
             val currentState = tokenState.value
@@ -46,6 +51,24 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+
+    // === GPS PERMISSION
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+    }
+
+    private fun checkAndRequestPermissions() {
+        requestPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
 }
 
 @Composable
@@ -59,8 +82,6 @@ fun SplashScreen() {
 fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
     val navController = rememberNavController()
     val startDestination = if (isTokenValid) "main" else "login"
-
-    WebSocketClient.openConnection(tokenManager)
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {

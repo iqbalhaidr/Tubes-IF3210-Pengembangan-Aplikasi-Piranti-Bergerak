@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,11 +43,15 @@ import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.local.DatabaseModule
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
+import com.github.labpro22.a17.nimons360.data.repository.LiveTrackingRepository
+import com.github.labpro22.a17.nimons360.data.state.DeviceStateManager
+import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesScreen
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModel
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModelFactory
 import com.github.labpro22.a17.nimons360.ui.home.HomeScreen
 import com.github.labpro22.a17.nimons360.ui.home.HomeViewModel
+import com.github.labpro22.a17.nimons360.ui.map.MapViewModel
 
 private data class NavItem(val label: String, val icon: ImageVector)
 
@@ -61,11 +66,20 @@ fun MainScreen(
     
     val apiService = RetrofitClient.getInstance()
     val familyDao = remember { DatabaseModule.getDatabase(context).familyDao() }
+    val deviceStateManager = DeviceStateManager(context)
+    val repository = LiveTrackingRepository(deviceStateManager, WebSocketClient)
 
     val homeViewModel: HomeViewModel = viewModel()
+    val mapViewModel: MapViewModel = viewModel(
+        factory = MapViewModel.Factory(repository)
+    )
     val familiesViewModel: FamiliesViewModel = viewModel(
         factory = FamiliesViewModelFactory(familyDao, apiService)
     )
+
+    LaunchedEffect(Unit) {
+        mapViewModel.startTracking()
+    }
 
     var selectedTab by remember { mutableIntStateOf(0) }
     val navItems = listOf(
