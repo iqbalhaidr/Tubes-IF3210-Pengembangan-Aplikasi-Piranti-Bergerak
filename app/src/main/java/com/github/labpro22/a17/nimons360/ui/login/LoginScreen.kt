@@ -24,7 +24,7 @@ import com.github.labpro22.a17.nimons360.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
+fun LoginScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     var isLoading by remember { mutableStateOf(false) }
@@ -45,7 +45,7 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
                         val request = LoginRequest(email, password)
                         val response = RetrofitClient.getInstance().login(request)
 
-                        tokenManager.saveToken(response.data.token)
+                        TokenManager.saveToken(response.data.token)
                         navController.navigate("main") {
                             popUpTo("login") { inclusive = true }
                         }

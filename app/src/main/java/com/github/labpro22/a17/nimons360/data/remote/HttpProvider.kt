@@ -10,11 +10,6 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 
 object HttpProvider {
-    private lateinit var tokenManager: TokenManager
-    fun init(tokenManager: TokenManager) {
-        this.tokenManager = tokenManager
-    }
-
     val json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
@@ -32,7 +27,7 @@ object HttpProvider {
         }
 
         val authInterceptor = Interceptor { chain ->
-            val token = runBlocking { tokenManager.tokenFlow.first() }
+            val token = runBlocking { TokenManager.tokenFlow.first() }
 
             val request = chain.request().newBuilder()
                 .apply { if (token != null) addHeader("Authorization", "Bearer $token") }

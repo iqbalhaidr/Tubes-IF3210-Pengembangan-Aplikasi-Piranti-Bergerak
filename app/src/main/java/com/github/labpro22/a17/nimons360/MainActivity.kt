@@ -16,22 +16,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
-import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
-import com.github.labpro22.a17.nimons360.data.websocket.LiveWebSocket
 import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 
 class MainActivity : ComponentActivity() {
-    private val tokenManager by lazy { TokenManager(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        TokenManager.init(this)
         super.onCreate(savedInstanceState)
 
-        HttpProvider.init(tokenManager)
-
         setContent {
-            val tokenState = tokenManager.tokenFlow.collectAsState(initial = "LOADING")
+            val tokenState = TokenManager.tokenFlow.collectAsState(initial = "LOADING")
             val currentState = tokenState.value
 
             MaterialTheme {
@@ -42,8 +38,8 @@ class MainActivity : ComponentActivity() {
                         }
                         else -> {
                             val token = currentState
-                            val isValid = tokenManager.isTokenValid(token)
-                            AppNavigation(tokenManager, isValid)
+                            val isValid = TokenManager.isTokenValid(token)
+                            AppNavigation(TokenManager, isValid)
                         }
                     }
                 }
@@ -68,10 +64,10 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
-            LoginScreen(navController, tokenManager)
+            LoginScreen(navController)
         }
         composable("main") {
-            MainScreen(tokenManager = tokenManager, navController = navController)
+            MainScreen(navController)
         }
         // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
     }

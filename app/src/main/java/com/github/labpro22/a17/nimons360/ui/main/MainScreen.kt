@@ -53,11 +53,10 @@ private data class NavItem(val label: String, val icon: ImageVector)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    tokenManager: TokenManager,
     navController: NavController
 ) {
     // Collect token from DataStore
-    val token by tokenManager.tokenFlow.collectAsState(initial = null)
+    val token by TokenManager.tokenFlow.collectAsState(initial = null)
     val context = LocalContext.current
     
     val apiService = RetrofitClient.getInstance()
