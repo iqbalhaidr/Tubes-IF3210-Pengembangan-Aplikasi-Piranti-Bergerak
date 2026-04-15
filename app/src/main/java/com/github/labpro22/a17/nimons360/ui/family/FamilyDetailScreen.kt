@@ -25,6 +25,12 @@ import android.view.View
 import androidx.recyclerview.widget.LinearLayoutManager
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Group
 
 fun formatCreatedDate(rawDate: String?): String {
     if (rawDate == null) return "Unknown"
@@ -45,6 +51,14 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
     var isLoading by remember { mutableStateOf(true) }
     var familyData by remember { mutableStateOf<Family?>(null) }
     var currentUserEmail by remember { mutableStateOf("") }
+    // Status untuk menampilkan/menyembunyikan pop-up
+    var showLeaveDialog by remember { mutableStateOf(false) }
+    var showJoinDialog by remember { mutableStateOf(false) }
+
+    // Status untuk form input Join Family
+    var familyCodeInput by remember { mutableStateOf("") }
+    var joinErrorMsg by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
 
     // Fungsi untuk menarik data dari server
     fun fetchFamilyDetail() {
@@ -121,19 +135,9 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                         Toast.makeText(view.context, "Family code copied!", Toast.LENGTH_SHORT).show()
                     }
 
-                    // Logika Tombol Leave
-                    btnLeaveFamily.setOnClickListener { view ->
-                        isLoading = true
-                        scope.launch {
-                            try {
-                                val token = "Bearer ${tokenManager.tokenFlow.first()}"
-                                RetrofitClient.instance.leaveFamily(token, LeaveFamilyRequest(family.id))
-                                Toast.makeText(view.context, "Left family", Toast.LENGTH_SHORT).show()
-                                fetchFamilyDetail() // Refresh UI agar pindah ke mode belum gabung
-                            } catch (e: Exception) {
-                                isLoading = false
-                            }
-                        }
+                    // Logika Tombol Leave (Hanya memunculkan pop-up)
+                    btnLeaveFamily.setOnClickListener {
+                        showLeaveDialog = true
                     }
 
                 } else {
@@ -162,22 +166,11 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                         llNonMemberPlaceholder.addView(skeletonView)
                     }
 
-                    // Logika Tombol Join (Catatan: Ini butuh dialog input kode aslinya)
-                    btnJoinFamily.setOnClickListener { view ->
-                        isLoading = true
-                        scope.launch {
-                            try {
-                                val token = "Bearer ${tokenManager.tokenFlow.first()}"
-                                // HARDCODE SEMENTARA: Idealnya di sini memunculkan dialog
-                                // untuk minta input 'familyCode' dari pengguna
-                                val dummyCode = "MFA287"
-                                RetrofitClient.instance.joinFamily(token, JoinFamilyRequest(family.id, dummyCode))
-                                Toast.makeText(view.context, "Joined family!", Toast.LENGTH_SHORT).show()
-                                fetchFamilyDetail() // Refresh UI agar pindah ke mode sudah gabung
-                            } catch (e: Exception) {
-                                isLoading = false
-                            }
-                        }
+                    // Logika Tombol Join (Hanya memunculkan pop-up)
+                    btnJoinFamily.setOnClickListener {
+                        familyCodeInput = "" // Kosongkan input
+                        joinErrorMsg = null // Hapus error sebelumnya
+                        showJoinDialog = true
                     }
                 }
             }
@@ -186,6 +179,145 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
         // Tampilkan loading spinner di tengah layar
         if (isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        }
+
+        // -------------------------------------------------------------
+        // POP-UP LEAVE FAMILY
+        // -------------------------------------------------------------
+        if (showLeaveDialog) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showLeaveDialog = false },
+                containerColor = androidx.compose.ui.graphics.Color.White,
+                icon = {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Filled.Group,
+                        contentDescription = "Leave Icon",
+                        tint = androidx.compose.ui.graphics.Color(0xFFD32F2F)
+                    )
+                },
+                title = { androidx.compose.material3.Text("Leave Family") },
+                text = {
+                    androidx.compose.material3.Text("Are you sure you want to leave ${familyData?.name}?")
+                },
+                confirmButton = {
+                    androidx.compose.material3.Button(
+                        onClick = {
+                            showLeaveDialog = false
+                            isLoading = true
+                            scope.launch {
+                                try {
+                                    val token = "Bearer ${tokenManager.tokenFlow.first()}"
+                                    RetrofitClient.instance.leaveFamily(token, LeaveFamilyRequest(familyId))
+                                    Toast.makeText(context, "Left family", Toast.LENGTH_SHORT).show()
+                                    fetchFamilyDetail()
+                                } catch (e: Exception) {
+                                    isLoading = false
+                                }
+                            }
+                        },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = androidx.compose.ui.graphics.Color(0xFFD32F2F)
+                        )
+                    ) {
+                        androidx.compose.material3.Text("Leave")
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { showLeaveDialog = false }) {
+                        androidx.compose.material3.Text("Cancel", color = androidx.compose.ui.graphics.Color.Gray)
+                    }
+                }
+            )
+        }
+
+        // -------------------------------------------------------------
+        // POP-UP JOIN FAMILY
+        // -------------------------------------------------------------
+        if (showJoinDialog) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showJoinDialog = false },
+                containerColor = androidx.compose.ui.graphics.Color.White,
+                icon = {
+                    androidx.compose.material3.Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Filled.Group,
+                        contentDescription = "Join Icon",
+                        tint = androidx.compose.ui.graphics.Color(0xFF1976D2)
+                    )
+                },
+                title = { androidx.compose.material3.Text("Join Family") },
+                text = {
+                    androidx.compose.foundation.layout.Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        androidx.compose.material3.Text(
+                            text = "Enter the family code shared by a member of the family to join.",
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
+
+                        androidx.compose.material3.OutlinedTextField(
+                            value = familyCodeInput,
+                            onValueChange = {
+                                familyCodeInput = it.uppercase() // Paksa huruf kapital
+                                joinErrorMsg = null // Hapus error saat user mengetik ulang
+                            },
+                            label = { androidx.compose.material3.Text("Family Code") },
+                            isError = joinErrorMsg != null,
+                            supportingText = {
+                                if (joinErrorMsg != null) {
+                                    androidx.compose.material3.Text(joinErrorMsg!!)
+                                }
+                            },
+                            singleLine = true
+                        )
+
+                        androidx.compose.material3.Text(
+                            text = "Ask a member of the family for the code",
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            fontSize = 12.sp,
+                            color = androidx.compose.ui.graphics.Color.Gray,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.Button(
+                        onClick = {
+                            if (familyCodeInput.isBlank()) {
+                                joinErrorMsg = "Code cannot be empty"
+                                return@Button
+                            }
+
+                            isLoading = true
+                            scope.launch {
+                                try {
+                                    val token = "Bearer ${tokenManager.tokenFlow.first()}"
+                                    RetrofitClient.instance.joinFamily(token, JoinFamilyRequest(familyId, familyCodeInput))
+                                    showJoinDialog = false
+                                    Toast.makeText(context, "Joined family!", Toast.LENGTH_SHORT).show()
+                                    fetchFamilyDetail()
+                                } catch (e: retrofit2.HttpException) {
+                                    isLoading = false
+                                    joinErrorMsg = "Wrong Family Code!" // Tangkap error jika kode salah
+                                } catch (e: Exception) {
+                                    isLoading = false
+                                    joinErrorMsg = "Connection error"
+                                }
+                            }
+                        },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = androidx.compose.ui.graphics.Color(0xFF1976D2)
+                        )
+                    ) {
+                        androidx.compose.material3.Text("Join")
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { showJoinDialog = false }) {
+                        androidx.compose.material3.Text("Cancel", color = androidx.compose.ui.graphics.Color.Gray)
+                    }
+                }
+            )
         }
     }
 }
