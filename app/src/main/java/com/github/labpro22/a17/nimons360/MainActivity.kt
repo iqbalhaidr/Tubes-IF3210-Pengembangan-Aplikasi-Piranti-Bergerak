@@ -21,6 +21,7 @@ import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 import com.github.labpro22.a17.nimons360.ui.family.CreateFamilyScreen
+import com.github.labpro22.a17.nimons360.ui.family.FamilyDetailScreen
 
 class MainActivity : ComponentActivity() {
     private val tokenManager by lazy { TokenManager(this) }
@@ -84,12 +85,16 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
             val familyId = backStackEntry.arguments?.getInt("familyId") ?: return@composable
 
             // TODO: Panggil layar Family Detail di sini dan kirimkan familyId-nya
-            // FamilyDetailScreen(navController, tokenManager, familyId)
+            FamilyDetailScreen(
+                navController = navController,
+                tokenManager = tokenManager,
+                familyId = familyId
+            )
 
-            // Sebagai placeholder sementara agar tidak crash saat diuji coba:
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                androidx.compose.material3.Text("Halaman Detail untuk Family ID: $familyId")
-            }
+//            // Sebagai placeholder sementara agar tidak crash saat diuji coba:
+//            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+//                androidx.compose.material3.Text("Halaman Detail untuk Family ID: $familyId")
+//            }
         }
 
         // TODO: tambah routes lain (family_detail/{id}, create_family, profile)

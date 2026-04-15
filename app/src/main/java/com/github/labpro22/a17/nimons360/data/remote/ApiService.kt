@@ -5,6 +5,9 @@ import com.github.labpro22.a17.nimons360.data.remote.model.FamilyListResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginRequest
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.CreateFamilyRequest
+import com.github.labpro22.a17.nimons360.data.remote.model.JoinFamilyRequest
+import com.github.labpro22.a17.nimons360.data.remote.model.LeaveFamilyRequest
+import com.github.labpro22.a17.nimons360.data.remote.model.ActionResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -62,4 +65,16 @@ interface ApiService {
         @Header("Authorization") token: String,
         @Body request: CreateFamilyRequest
     ): FamilyDetailResponse
+
+    @POST("api/families/join")
+    suspend fun joinFamily(
+        @Header("Authorization") token: String,
+        @Body request: JoinFamilyRequest
+    ): ActionResponse
+
+    @POST("api/families/leave")
+    suspend fun leaveFamily(
+        @Header("Authorization") token: String,
+        @Body request: LeaveFamilyRequest
+    ): ActionResponse
 }

@@ -56,4 +56,24 @@ class TokenManager(private val context: Context) {
     suspend fun clearToken() {
         context.dataStore.edit { it.remove(jwtKey) }
     }
+
+    /**
+     * Mengambil email dari payload JWT secara manual.
+     */
+    fun getEmailFromToken(token: String?): String? {
+        if (token.isNullOrBlank()) return null
+        return try {
+            val parts = token.split(".")
+            if (parts.size < 2) return null
+
+            // Dekode bagian payload (indeks ke-1)
+            val payload = String(Base64.decode(parts[1], Base64.DEFAULT))
+            val jsonObject = JSONObject(payload)
+
+            // Mengambil field "email" dari dalam JWT
+            jsonObject.getString("email")
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
