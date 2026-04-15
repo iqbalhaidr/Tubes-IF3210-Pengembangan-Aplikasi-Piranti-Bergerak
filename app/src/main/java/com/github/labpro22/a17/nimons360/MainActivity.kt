@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
 import com.github.labpro22.a17.nimons360.data.websocket.LiveWebSocket
 import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
@@ -26,6 +27,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        HttpProvider.init(tokenManager)
 
         setContent {
             val tokenState = tokenManager.tokenFlow.collectAsState(initial = "LOADING")

@@ -11,17 +11,18 @@ import org.json.JSONObject
 
 private val Context.dataStore by preferencesDataStore(name = "auth_prefs")
 
-class TokenManager(private val context: Context) {
+class TokenManager(context: Context) {
+    private val dataStore = context.applicationContext.dataStore
     private val cryptoManager = CryptoManager()
     private val jwtKey = stringPreferencesKey("encrypted_jwt")
 
     suspend fun saveToken(token: String) {
         val encrypted = cryptoManager.encrypt(token)
         val base64 = Base64.encodeToString(encrypted, Base64.DEFAULT)
-        context.dataStore.edit { it[jwtKey] = base64 }
+        dataStore.edit { it[jwtKey] = base64 }
     }
 
-    val tokenFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+    val tokenFlow: Flow<String?> = dataStore.data.map { prefs ->
         prefs[jwtKey]?.let { base64 ->
             try {
                 val encrypted = Base64.decode(base64, Base64.DEFAULT)
@@ -54,6 +55,6 @@ class TokenManager(private val context: Context) {
     }
 
     suspend fun clearToken() {
-        context.dataStore.edit { it.remove(jwtKey) }
+        dataStore.edit { it.remove(jwtKey) }
     }
 }

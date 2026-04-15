@@ -49,7 +49,6 @@ object WebSocketClient: LiveWebSocket, WebSocketListener() {
 
                 val request = Request.Builder()
                     .url(BASE_URL)
-                    .addHeader("Authorization", "Bearer $token")
                     .build()
 
                 webSocket = client.newWebSocket(request, this@WebSocketClient)

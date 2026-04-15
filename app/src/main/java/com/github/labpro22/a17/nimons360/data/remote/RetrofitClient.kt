@@ -5,21 +5,25 @@ import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 
 object RetrofitClient {
+    @Volatile
+    private var _instance: ApiService? = null
     private const val BASE_URL = "https://mad.labpro.hmif.dev/"
 
     private val client = HttpProvider.client
     private val json = HttpProvider.json
 
-    val instance: ApiService by lazy {
-        try {
-            val retrofit = Retrofit.Builder()
-                .baseUrl(BASE_URL)
-                .client(client)
-                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-                .build()
-            retrofit.create(ApiService::class.java)
-        } catch (e: Throwable) {
-            throw e
+    fun getInstance(): ApiService {
+        return _instance ?: synchronized(this) {
+            _instance ?: buildApiService().also { _instance = it }
         }
+    }
+
+    private fun buildApiService(): ApiService {
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(ApiService::class.java)
     }
 }
