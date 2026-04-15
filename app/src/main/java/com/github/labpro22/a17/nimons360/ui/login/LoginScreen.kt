@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidViewBinding
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.data.remote.model.ErrorResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginRequest
@@ -55,7 +56,7 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
 
                         val errorJson = e.response()?.errorBody()?.string()
                         val errorMessage = try {
-                            val errorBody = RetrofitClient.json.decodeFromString<ErrorResponse>(errorJson!!)
+                            val errorBody = HttpProvider.json.decodeFromString<ErrorResponse>(errorJson!!)
                             errorBody.error.message
                         } catch (e: Exception) {
                             "An unexpected error occurred"

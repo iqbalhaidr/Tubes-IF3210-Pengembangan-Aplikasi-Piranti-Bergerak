@@ -16,6 +16,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.websocket.LiveWebSocket
+import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 
@@ -58,6 +60,8 @@ fun SplashScreen() {
 fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
     val navController = rememberNavController()
     val startDestination = if (isTokenValid) "main" else "login"
+
+    WebSocketClient.openConnection(tokenManager)
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
