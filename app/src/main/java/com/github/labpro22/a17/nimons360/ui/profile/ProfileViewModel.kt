@@ -35,11 +35,11 @@ class ProfileViewModel : ViewModel() {
     private val _events = Channel<ProfileEvent>()
     val events = _events.receiveAsFlow()
 
-    fun loadProfile(token: String) {
+    fun loadProfile() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             try {
-                val response = RetrofitClient.instance.getMe("Bearer $token")
+                val response = RetrofitClient.getInstance().getMe()
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -56,14 +56,11 @@ class ProfileViewModel : ViewModel() {
         }
     }
 
-    fun updateName(token: String, newName: String) {
+    fun updateName(newName: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
             try {
-                val response = RetrofitClient.instance.updateName(
-                    "Bearer $token",
-                    UpdateNameRequest(newName)
-                )
+                val response = RetrofitClient.getInstance().updateName(UpdateNameRequest(newName))
                 _uiState.update {
                     it.copy(isSaving = false, fullName = response.data.fullName)
                 }

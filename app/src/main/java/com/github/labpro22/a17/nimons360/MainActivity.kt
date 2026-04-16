@@ -102,11 +102,7 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
             MainScreen(navController)
         }
         composable("profile") {
-            val token = TokenManager.tokenFlow.collectAsState(initial = null).value ?: return@composable
-            ProfileScreen(
-                token = token,
-                navController = navController
-            )
+            ProfileScreen(navController = navController)
         }
         // TODO: tambah routes lain (family_detail/{id}, create_family)
     }

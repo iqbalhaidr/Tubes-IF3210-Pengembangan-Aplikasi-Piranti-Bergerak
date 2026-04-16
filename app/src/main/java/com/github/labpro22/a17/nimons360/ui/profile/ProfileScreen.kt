@@ -60,7 +60,6 @@ private val Blue = Color(0xFF1565C0)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    token: String,
     navController: NavController,
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -71,8 +70,8 @@ fun ProfileScreen(
     var showSheet by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf("") }
 
-    LaunchedEffect(token) {
-        viewModel.loadProfile(token)
+    LaunchedEffect(Unit) {
+        viewModel.loadProfile()
     }
 
     LaunchedEffect(Unit) {
@@ -161,7 +160,7 @@ fun ProfileScreen(
                 currentName = editName,
                 isSaving = uiState.isSaving,
                 onNameChange = { editName = it },
-                onSave = { viewModel.updateName(token, editName) },
+                onSave = { viewModel.updateName(editName) },
                 onCancel = {
                     scope.launch {
                         sheetState.hide()

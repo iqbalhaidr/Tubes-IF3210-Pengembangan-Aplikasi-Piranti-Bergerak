@@ -8,7 +8,6 @@ import com.github.labpro22.a17.nimons360.data.remote.model.UpdateNameRequest
 import com.github.labpro22.a17.nimons360.data.remote.model.UserProfileResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -19,13 +18,10 @@ interface ApiService {
     suspend fun login(@Body request: LoginRequest): LoginResponse
 
     @GET("api/me")
-    suspend fun getMe(
-        @Header("Authorization") token: String
-    ): UserProfileResponse
+    suspend fun getMe(): UserProfileResponse
 
     @PATCH("api/me")
     suspend fun updateName(
-        @Header("Authorization") token: String,
         @Body request: UpdateNameRequest
     ): UserProfileResponse
 
