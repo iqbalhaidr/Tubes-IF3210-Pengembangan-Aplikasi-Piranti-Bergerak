@@ -2,6 +2,7 @@ package com.github.labpro22.a17.nimons360.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.labpro22.a17.nimons360.data.remote.ApiService
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.data.remote.model.Family
 import kotlinx.coroutines.channels.Channel
@@ -37,17 +38,16 @@ class HomeViewModel : ViewModel() {
     val events = _events.receiveAsFlow()
 
     // Fetch data from 2 endpoints
-    fun loadData(token: String) {
+    fun loadData(apiService: ApiService) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            val bearer = "Bearer $token"
             try {
                 val myFamiliesResult = runCatching {
-                    RetrofitClient.instance.getMyFamilies(bearer)
+                    apiService.getMyFamilies()
                 }
                 val discoverResult = runCatching {
-                    RetrofitClient.instance.discoverFamilies(bearer)
+                    apiService.discoverFamilies()
                 }
 
                 // Check if there is any session expired (409)

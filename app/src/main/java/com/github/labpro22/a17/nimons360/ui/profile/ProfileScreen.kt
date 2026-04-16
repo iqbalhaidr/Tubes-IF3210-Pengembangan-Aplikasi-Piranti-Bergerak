@@ -61,7 +61,6 @@ private val Blue = Color(0xFF1565C0)
 @Composable
 fun ProfileScreen(
     token: String,
-    tokenManager: TokenManager,
     navController: NavController,
     viewModel: ProfileViewModel = viewModel()
 ) {
@@ -80,7 +79,7 @@ fun ProfileScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is ProfileEvent.NameUpdated -> {
-                    tokenManager.saveUserInfo(uiState.fullName, uiState.email)
+                    TokenManager.saveUserInfo(uiState.fullName, uiState.email)
                     Toast.makeText(context, "Nama berhasil diperbarui", Toast.LENGTH_SHORT).show()
                     sheetState.hide()
                     showSheet = false
@@ -142,7 +141,7 @@ fun ProfileScreen(
                     },
                     onSignOut = {
                         scope.launch {
-                            tokenManager.clearToken()
+                            TokenManager.clearToken()
                             navController.navigate("login") {
                                 popUpTo(0) { inclusive = true }
                             }

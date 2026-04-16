@@ -30,31 +30,24 @@ interface ApiService {
     ): UserProfileResponse
 
     /**
-     * Returns all families the currently logged-in user belongs to.
-     * Response includes full details: familyCode and complete member list.
-     * @param token format: "Bearer <jwt>"
+     * Daftar family milik user yang sedang login.
+     * Mengembalikan detail lengkap termasuk familyCode dan member list.
      */
     @GET("api/me/families")
-    suspend fun getMyFamilies(
-        @Header("Authorization") token: String
-    ): FamilyListResponse
+    suspend fun getMyFamilies(): FamilyListResponse
 
     /**
      * Returns 5 random families the user has not yet joined (for the Discover section).
      * Member names/emails are redacted by the server.
      */
     @GET("api/families/discover")
-    suspend fun discoverFamilies(
-        @Header("Authorization") token: String
-    ): FamilyListResponse
+    suspend fun discoverFamilies(): FamilyListResponse
 
     /**
      * Returns all existing families (for the Families tab and Pinned list).
      */
     @GET("api/families")
-    suspend fun getAllFamilies(
-        @Header("Authorization") token: String
-    ): FamilyListResponse
+    suspend fun getAllFamilies(): FamilyListResponse
 
     /**
      * Returns details for a single family.
@@ -63,7 +56,6 @@ interface ApiService {
      */
     @GET("api/families/{familyId}")
     suspend fun getFamilyDetail(
-        @Header("Authorization") token: String,
         @Path("familyId") familyId: Int
     ): FamilyDetailResponse
 }
