@@ -13,17 +13,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.network.NetworkMonitor
+import com.github.labpro22.a17.nimons360.ui.common.NetworkDisconnectedDialog
 import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
+import com.github.labpro22.a17.nimons360.ui.profile.ProfileScreen
 
 class MainActivity : ComponentActivity() {
+
+    private val networkMonitor by lazy { NetworkMonitor(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         TokenManager.init(this)
@@ -34,6 +40,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val tokenState = TokenManager.tokenFlow.collectAsState(initial = "LOADING")
             val currentState = tokenState.value
+            val isConnected by networkMonitor.isConnected.collectAsState(initial = true)
 
             MaterialTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
@@ -46,6 +53,10 @@ class MainActivity : ComponentActivity() {
                             val isValid = TokenManager.isTokenValid(token)
                             AppNavigation(TokenManager, isValid)
                         }
+                    }
+
+                    if (!isConnected) {
+                        NetworkDisconnectedDialog()
                     }
                 }
             }
@@ -90,6 +101,9 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
         composable("main") {
             MainScreen(navController)
         }
-        // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
+        composable("profile") {
+            ProfileScreen(navController = navController)
+        }
+        // TODO: tambah routes lain (family_detail/{id}, create_family)
     }
 }

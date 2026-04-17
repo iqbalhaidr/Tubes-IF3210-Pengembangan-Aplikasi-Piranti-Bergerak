@@ -60,10 +60,10 @@ private data class NavItem(val label: String, val icon: ImageVector)
 fun MainScreen(
     navController: NavController
 ) {
-    // Collect token from DataStore
     val token by TokenManager.tokenFlow.collectAsState(initial = null)
+    val userName by TokenManager.userNameFlow.collectAsState(initial = "")
     val context = LocalContext.current
-    
+
     val apiService = RetrofitClient.getInstance()
     val familyDao = remember { DatabaseModule.getDatabase(context).familyDao() }
     val deviceStateManager = DeviceStateManager(context)
@@ -101,10 +101,8 @@ fun MainScreen(
                     )
                 },
                 actions = {
-                    // User Avatar
-                    // TODO: Change "?" with user initial name from API /me
                     UserAvatar(
-                        initial = "?",
+                        initial = userName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                         modifier = Modifier
                             .padding(end = 12.dp)
                             .clickable { navController.navigate("profile") }

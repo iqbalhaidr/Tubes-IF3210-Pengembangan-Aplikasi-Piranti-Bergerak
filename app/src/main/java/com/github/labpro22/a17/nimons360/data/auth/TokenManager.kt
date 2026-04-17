@@ -18,6 +18,8 @@ object TokenManager {
     private var dataStore: DataStore<Preferences>? = null
     private val cryptoManager = CryptoManager()
     private val jwtKey = stringPreferencesKey("encrypted_jwt")
+    private val userNameKey = stringPreferencesKey("user_name")
+    private val userEmailKey = stringPreferencesKey("user_email")
 
     fun init(context: Context) {
         if (dataStore == null) {
@@ -64,6 +66,19 @@ object TokenManager {
             false
         }
     }
+
+    suspend fun saveUserInfo(name: String, email: String) {
+        dataStore?.edit {
+            it[userNameKey] = name
+            it[userEmailKey] = email
+        }
+    }
+
+    val userNameFlow: Flow<String>
+        get() = dataStore?.data?.map { prefs -> prefs[userNameKey] ?: "" } ?: flowOf("")
+
+    val userEmailFlow: Flow<String>
+        get() = dataStore?.data?.map { prefs -> prefs[userEmailKey] ?: "" } ?: flowOf("")
 
     suspend fun clearToken() {
         dataStore?.edit { it.remove(jwtKey) }

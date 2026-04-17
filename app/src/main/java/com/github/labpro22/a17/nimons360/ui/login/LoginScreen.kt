@@ -46,6 +46,10 @@ fun LoginScreen(navController: NavController) {
                         val response = RetrofitClient.getInstance().login(request)
 
                         TokenManager.saveToken(response.data.token)
+                        TokenManager.saveUserInfo(
+                            name = response.data.user.fullName,
+                            email = response.data.user.email
+                        )
                         navController.navigate("main") {
                             popUpTo("login") { inclusive = true }
                         }
