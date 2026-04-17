@@ -61,19 +61,16 @@ interface ApiService {
 
     @POST("api/families")
     suspend fun createFamily(
-        @Header("Authorization") token: String,
         @Body request: CreateFamilyRequest
     ): FamilyDetailResponse
 
     @POST("api/families/join")
     suspend fun joinFamily(
-        @Header("Authorization") token: String,
         @Body request: JoinFamilyRequest
     ): ActionResponse
 
     @POST("api/families/leave")
     suspend fun leaveFamily(
-        @Header("Authorization") token: String,
         @Body request: LeaveFamilyRequest
     ): ActionResponse
 }

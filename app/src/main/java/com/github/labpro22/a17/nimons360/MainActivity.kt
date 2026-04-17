@@ -110,7 +110,7 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
         }
 
         composable("create_family") {
-            CreateFamilyScreen(navController = navController, tokenManager = tokenManager)
+            CreateFamilyScreen(navController = navController)
         }
 
         composable(

@@ -69,8 +69,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                 val rawToken = tokenManager.tokenFlow.first()
                 currentUserEmail = tokenManager.getEmailFromToken(rawToken) ?: ""
 
-                val bearer = "Bearer $rawToken"
-                val response = RetrofitClient.instance.getFamilyDetail(bearer, familyId)
+                val response = RetrofitClient.getInstance().getFamilyDetail(familyId)
                 familyData = response.data
             } catch (_: Exception) {
                 Toast.makeText(
@@ -217,8 +216,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                             isLoading = true
                             scope.launch {
                                 try {
-                                    val token = "Bearer ${tokenManager.tokenFlow.first()}"
-                                    RetrofitClient.instance.leaveFamily(token, LeaveFamilyRequest(familyId))
+                                    RetrofitClient.getInstance().leaveFamily(LeaveFamilyRequest(familyId))
                                     Toast.makeText(context, "Left family", Toast.LENGTH_SHORT).show()
                                     fetchFamilyDetail()
                                 } catch (_: Exception) {
@@ -306,8 +304,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                             isLoading = true
                             scope.launch {
                                 try {
-                                    val token = "Bearer ${tokenManager.tokenFlow.first()}"
-                                    RetrofitClient.instance.joinFamily(token, JoinFamilyRequest(familyId, familyCodeInput))
+                                    RetrofitClient.getInstance().joinFamily(JoinFamilyRequest(familyId, familyCodeInput))
                                     showJoinDialog = false
                                     Toast.makeText(context, "Joined family!", Toast.LENGTH_SHORT).show()
                                     fetchFamilyDetail()

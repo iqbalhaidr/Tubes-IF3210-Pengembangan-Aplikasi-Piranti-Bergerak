@@ -9,17 +9,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidViewBinding
 import androidx.navigation.NavController
-import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.data.remote.model.CreateFamilyRequest
 import com.github.labpro22.a17.nimons360.data.remote.model.ErrorResponse
 import com.github.labpro22.a17.nimons360.databinding.FragmentCreateFamilyBinding
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import coil.load
+import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
 
 @Composable
-fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager) {
+fun CreateFamilyScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     var isLoading by remember { mutableStateOf(false) }
     var selectedIconUrl by remember { mutableStateOf<String?>(null) }
@@ -80,11 +79,9 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
                 isLoading = true
                 scope.launch {
                     try {
-                        val token = tokenManager.tokenFlow.first()
-                        val bearerToken = "Bearer $token"
                         val request = CreateFamilyRequest(familyName, selectedIconUrl!!)
 
-                        val response = RetrofitClient.instance.createFamily(bearerToken, request)
+                        val response = RetrofitClient.getInstance().createFamily(request)
                         Toast.makeText(context, "Family Created!", Toast.LENGTH_SHORT).show()
 
                         // Go to family details page
@@ -97,7 +94,7 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
                         isLoading = false
                         val errorJson = e.response()?.errorBody()?.string()
                         val errorMessage = try {
-                            val errorBody = RetrofitClient.json.decodeFromString<ErrorResponse>(errorJson!!)
+                            val errorBody = HttpProvider.json.decodeFromString<ErrorResponse>(errorJson!!)
                             errorBody.error.message
                         } catch (_: Exception) {
                             "Failed to create family"
