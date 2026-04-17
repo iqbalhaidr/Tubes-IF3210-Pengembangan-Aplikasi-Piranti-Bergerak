@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidViewBinding
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.data.remote.model.ErrorResponse
 import com.github.labpro22.a17.nimons360.data.remote.model.LoginRequest
@@ -23,7 +24,7 @@ import com.github.labpro22.a17.nimons360.databinding.FragmentLoginBinding
 import kotlinx.coroutines.launch
 
 @Composable
-fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
+fun LoginScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
 
     var isLoading by remember { mutableStateOf(false) }
@@ -42,9 +43,9 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
                 scope.launch {
                     try {
                         val request = LoginRequest(email, password)
-                        val response = RetrofitClient.instance.login(request)
+                        val response = RetrofitClient.getInstance().login(request)
 
-                        tokenManager.saveToken(response.data.token)
+                        TokenManager.saveToken(response.data.token)
                         navController.navigate("main") {
                             popUpTo("login") { inclusive = true }
                         }
@@ -55,7 +56,7 @@ fun LoginScreen(navController: NavController, tokenManager: TokenManager) {
 
                         val errorJson = e.response()?.errorBody()?.string()
                         val errorMessage = try {
-                            val errorBody = RetrofitClient.json.decodeFromString<ErrorResponse>(errorJson!!)
+                            val errorBody = HttpProvider.json.decodeFromString<ErrorResponse>(errorJson!!)
                             errorBody.error.message
                         } catch (e: Exception) {
                             "An unexpected error occurred"

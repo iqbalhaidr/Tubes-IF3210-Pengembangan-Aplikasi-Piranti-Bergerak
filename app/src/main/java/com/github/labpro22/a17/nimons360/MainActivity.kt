@@ -1,8 +1,11 @@
 package com.github.labpro22.a17.nimons360
 
+import android.Manifest
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,17 +19,20 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 
 class MainActivity : ComponentActivity() {
-    private val tokenManager by lazy { TokenManager(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        TokenManager.init(this)
         super.onCreate(savedInstanceState)
 
+        checkAndRequestPermissions()
+
         setContent {
-            val tokenState = tokenManager.tokenFlow.collectAsState(initial = "LOADING")
+            val tokenState = TokenManager.tokenFlow.collectAsState(initial = "LOADING")
             val currentState = tokenState.value
 
             MaterialTheme {
@@ -37,13 +43,31 @@ class MainActivity : ComponentActivity() {
                         }
                         else -> {
                             val token = currentState
-                            val isValid = tokenManager.isTokenValid(token)
-                            AppNavigation(tokenManager, isValid)
+                            val isValid = TokenManager.isTokenValid(token)
+                            AppNavigation(TokenManager, isValid)
                         }
                     }
                 }
             }
         }
+    }
+
+
+    // === GPS PERMISSION
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+    }
+
+    private fun checkAndRequestPermissions() {
+        requestPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
     }
 }
 
@@ -61,10 +85,10 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
-            LoginScreen(navController, tokenManager)
+            LoginScreen(navController)
         }
         composable("main") {
-            MainScreen(tokenManager = tokenManager, navController = navController)
+            MainScreen(navController)
         }
         // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
     }

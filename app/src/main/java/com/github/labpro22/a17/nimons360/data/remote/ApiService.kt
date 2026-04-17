@@ -22,29 +22,22 @@ interface ApiService {
     /**
      * Daftar family milik user yang sedang login.
      * Mengembalikan detail lengkap termasuk familyCode dan member list.
-     * @param token format: "Bearer <jwt>"
      */
     @GET("api/me/families")
-    suspend fun getMyFamilies(
-        @Header("Authorization") token: String
-    ): FamilyListResponse
+    suspend fun getMyFamilies(): FamilyListResponse
 
     /**
      * 5 family acak yang belum diikuti user (untuk bagian Discover).
      * Member name/email disensor oleh server.
      */
     @GET("api/families/discover")
-    suspend fun discoverFamilies(
-        @Header("Authorization") token: String
-    ): FamilyListResponse
+    suspend fun discoverFamilies(): FamilyListResponse
 
     /**
      * Semua family yang ada (untuk halaman Families + Pinned).
      */
     @GET("api/families")
-    suspend fun getAllFamilies(
-        @Header("Authorization") token: String
-    ): FamilyListResponse
+    suspend fun getAllFamilies(): FamilyListResponse
 
     /**
      * Detail satu family. Jika isMember=true, response menyertakan familyCode dan member lengkap.
@@ -52,7 +45,6 @@ interface ApiService {
      */
     @GET("api/families/{familyId}")
     suspend fun getFamilyDetail(
-        @Header("Authorization") token: String,
         @Path("familyId") familyId: Int
     ): FamilyDetailResponse
 }

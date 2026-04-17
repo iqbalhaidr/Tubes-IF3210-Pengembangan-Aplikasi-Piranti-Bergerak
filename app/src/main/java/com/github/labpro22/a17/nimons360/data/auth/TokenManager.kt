@@ -7,30 +7,42 @@ import com.github.labpro22.a17.nimons360.data.security.CryptoManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import android.util.Base64
+import android.util.Log
+import androidx.datastore.core.DataStore
+import kotlinx.coroutines.flow.flowOf
 import org.json.JSONObject
 
 private val Context.dataStore by preferencesDataStore(name = "auth_prefs")
 
-class TokenManager(private val context: Context) {
+object TokenManager {
+    private var dataStore: DataStore<Preferences>? = null
     private val cryptoManager = CryptoManager()
     private val jwtKey = stringPreferencesKey("encrypted_jwt")
+
+    fun init(context: Context) {
+        if (dataStore == null) {
+            dataStore = context.applicationContext.dataStore
+        }
+    }
 
     suspend fun saveToken(token: String) {
         val encrypted = cryptoManager.encrypt(token)
         val base64 = Base64.encodeToString(encrypted, Base64.DEFAULT)
-        context.dataStore.edit { it[jwtKey] = base64 }
+        dataStore?.edit { it[jwtKey] = base64 }
     }
 
-    val tokenFlow: Flow<String?> = context.dataStore.data.map { prefs ->
-        prefs[jwtKey]?.let { base64 ->
-            try {
-                val encrypted = Base64.decode(base64, Base64.DEFAULT)
-                cryptoManager.decrypt(encrypted)
-            } catch (_: Exception) {
-                null // If decryption fails, treat as no token
+    val tokenFlow: Flow<String?>
+        get() = dataStore?.data?.map { prefs ->
+            prefs[jwtKey]?.let { base64 ->
+                try {
+                    val encrypted = Base64.decode(base64, Base64.NO_WRAP)
+                    cryptoManager.decrypt(encrypted)
+                } catch (e: Exception) {
+                    Log.e("TokenManager", "Decryption failed", e)
+                    null
+                }
             }
-        }
-    }
+        } ?: flowOf(null)
 
     fun isTokenValid(token: String?): Boolean {
         if (token.isNullOrBlank()) return false
@@ -54,6 +66,6 @@ class TokenManager(private val context: Context) {
     }
 
     suspend fun clearToken() {
-        context.dataStore.edit { it.remove(jwtKey) }
+        dataStore?.edit { it.remove(jwtKey) }
     }
 }
