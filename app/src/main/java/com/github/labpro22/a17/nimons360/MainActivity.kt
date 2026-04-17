@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
@@ -26,6 +28,8 @@ import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 import com.github.labpro22.a17.nimons360.ui.profile.ProfileScreen
+import com.github.labpro22.a17.nimons360.ui.family.CreateFamilyScreen
+import com.github.labpro22.a17.nimons360.ui.family.FamilyDetailScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -104,6 +108,24 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
         composable("profile") {
             ProfileScreen(navController = navController)
         }
-        // TODO: tambah routes lain (family_detail/{id}, create_family)
+
+        composable("create_family") {
+            CreateFamilyScreen(navController = navController, tokenManager = tokenManager)
+        }
+
+        composable(
+            route = "family_detail/{familyId}",
+            arguments = listOf(navArgument("familyId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val familyId = backStackEntry.arguments?.getInt("familyId") ?: return@composable
+
+            FamilyDetailScreen(
+                navController = navController,
+                tokenManager = tokenManager,
+                familyId = familyId
+            )
+        }
+
+        // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
     }
 }

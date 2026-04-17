@@ -83,4 +83,21 @@ object TokenManager {
     suspend fun clearToken() {
         dataStore?.edit { it.remove(jwtKey) }
     }
+
+    /**
+     * Extract email from payload JWT manually.
+     */
+    fun getEmailFromToken(token: String?): String? {
+        if (token.isNullOrBlank()) return null
+        return try {
+            val parts = token.split(".")
+            if (parts.size < 2) return null
+
+            val payload = String(Base64.decode(parts[1], Base64.DEFAULT))
+            val jsonObject = JSONObject(payload)
+            jsonObject.getString("email")
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
