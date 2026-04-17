@@ -4,4 +4,23 @@
     <string name="login_email">Email address</string>
     <string name="login_password">Password</string>
     <string name="login_button">Sign In</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="create_family_header">New Family</string>
+    <string name="create_button">Create</string>
+    <string name="family_name">Family Name</string>
+    <string name="family_name_hint">Enter your family name</string>
+    <string name="create_family_info">After creating the family, an auto-generated family code will be produced. Members will need to enter this code to join.</string>
+    <string name="choose_an_icon">Choose an Icon</string>
+    <string name="choose_an_icon_hint">Choose one of the icons below by tapping it</string>
+    <string name="family_detail_subtitle">%1$d member(s) • Created %2$s</string>
+    <string name="you_badge">You</string>
+    <string name="not_member_badge">🔒 Not a member</string>
+    <string name="family_code">Family Code</string>
+    <string name="code_share">Share this code so others can join your family</string>
+    <string name="members">Member(s)</string>
+    <string name="join_warning">Join this family to see member details and interact with them on the map.</string>
+    <string name="join_btn">Join Family</string>
+    <string name="join_hint">You\'ll need the family code to join</string>
+    <string name="leave_btn">Leave Family</string>
+    <string name="copy_btn_desc">Click here to copy family code</string>
 </resources>
