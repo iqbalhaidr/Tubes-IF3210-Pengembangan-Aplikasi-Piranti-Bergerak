@@ -1,28 +1,35 @@
 package com.github.labpro22.a17.nimons360.ui.family
 
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.graphics.toColorInt
 import androidx.recyclerview.widget.RecyclerView
 import com.github.labpro22.a17.nimons360.data.remote.model.FamilyMember
 import com.github.labpro22.a17.nimons360.databinding.ItemFamilyMemberBinding
 
 class FamilyMemberAdapter(
     private var members: List<FamilyMember>,
-    private val currentUserEmail: String = "" // Untuk mendeteksi siapa "You"
+    private val currentUserEmail: String = "" // Detection for "You" badge
 ) : RecyclerView.Adapter<FamilyMemberAdapter.MemberViewHolder>() {
 
-    // Palet warna yang persis sama dengan milik temanmu di HomeScreen
+    init {
+        // Sort to always make yourself on top in the members list
+        members = members.sortedWith(
+            compareByDescending<FamilyMember> { it.email == currentUserEmail }
+                .thenBy { it.fullName }
+        )
+    }
+
     private val avatarColors = listOf(
         "#1565C0", "#AD1457", "#2E7D32", "#F57F17", "#6A1B9A",
         "#00695C", "#E65100", "#283593", "#558B2F", "#37474F"
     )
 
     private fun getColorForName(name: String): Int {
-        if (name.isEmpty()) return Color.parseColor(avatarColors[0])
+        if (name.isEmpty()) return avatarColors[0].toColorInt()
         val hash = name.fold(0) { acc, c -> acc + c.code }
-        return Color.parseColor(avatarColors[hash % avatarColors.size])
+        return avatarColors[hash % avatarColors.size].toColorInt()
     }
 
     inner class MemberViewHolder(val binding: ItemFamilyMemberBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -30,11 +37,10 @@ class FamilyMemberAdapter(
             binding.tvMemberName.text = member.fullName
             binding.tvMemberEmail.text = member.email
 
-            // Atur Inisial & Warna Avatar
             binding.tvAvatarInitial.text = member.fullName.firstOrNull()?.uppercase() ?: "?"
             binding.cvAvatar.setCardBackgroundColor(getColorForName(member.fullName))
 
-            // Munculkan badge "You" jika email-nya cocok dengan yang sedang login
+            // Show "You" badge
             if (member.email == currentUserEmail) {
                 binding.cvYouBadge.visibility = View.VISIBLE
             } else {
@@ -54,8 +60,8 @@ class FamilyMemberAdapter(
         holder.bind(members[position])
     }
 
-    fun updateData(newMembers: List<FamilyMember>) {
-        this.members = newMembers
-        notifyDataSetChanged()
-    }
+//    fun updateData(newMembers: List<FamilyMember>) {
+//        this.members = newMembers
+//        notifyDataSetChanged()
+//    }
 }

@@ -24,7 +24,7 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
     var isLoading by remember { mutableStateOf(false) }
     var selectedIconUrl by remember { mutableStateOf<String?>(null) }
 
-    // Daftar 8 URL Icon mutlak sesuai spesifikasi
+    // List of 8 URL Icon
     val iconUrls = listOf(
         "https://mad.labpro.hmif.dev/assets/family_icon_1.png",
         "https://mad.labpro.hmif.dev/assets/family_icon_2.png",
@@ -37,35 +37,33 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Membungkus file fragment_create_family.xml
+        // View binding fragment_create_family.xml
         AndroidViewBinding(FragmentCreateFamilyBinding::inflate) {
 
-            // 1. Pasang Adapter ke Grid RecyclerView
+            // Adapter Grid RecyclerView
             val adapter = FamilyIconAdapter(iconUrls) { clickedUrl ->
-                selectedIconUrl = clickedUrl // Simpan URL ikon yang dipilih pengguna
+                selectedIconUrl = clickedUrl
 
-                // Perintahkan imageView preview untuk memuat gambar yang baru diklik
+                // imageView preview
                 ivSelectedIconPreview.load(clickedUrl) {
                     crossfade(true)
                 }
             }
             rvIcons.adapter = adapter
 
-            // Matikan input jika sedang loading
             etFamilyName.isEnabled = !isLoading
             btnCreate.isEnabled = !isLoading
 
-            // 2. Logika Tombol Cancel
+            // Cancel button
             btnCancel.setOnClickListener {
-                navController.popBackStack() // Kembali ke layar sebelumnya
+                navController.popBackStack()
             }
 
-            // 3. Logika Tombol Create
+            // Create button
             btnCreate.setOnClickListener { view ->
                 val context = view.context
                 val familyName = etFamilyName.text.toString().trim()
 
-                // Validasi Lokal
                 if (familyName.isEmpty()) {
                     tilFamilyName.error = "Family name cannot be empty"
                     return@setOnClickListener
@@ -78,27 +76,21 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
                     return@setOnClickListener
                 }
 
-                // Mulai proses pengiriman ke server
+                // Send request to server
                 isLoading = true
-
                 scope.launch {
                     try {
-                        // Ambil token JWT dari memori lokal dengan aman
                         val token = tokenManager.tokenFlow.first()
                         val bearerToken = "Bearer $token"
-
-                        // Siapkan payload request
                         val request = CreateFamilyRequest(familyName, selectedIconUrl!!)
 
-                        // Tembak API
                         val response = RetrofitClient.instance.createFamily(bearerToken, request)
-
                         Toast.makeText(context, "Family Created!", Toast.LENGTH_SHORT).show()
 
-                        // Navigasi ke halaman Family Detail sambil membawa ID Family yang baru dibuat
+                        // Go to family details page
                         val newFamilyId = response.data.id
                         navController.navigate("family_detail/$newFamilyId") {
-                            // Hapus halaman Create dari tumpukan memori agar tombol Back HP tidak mengarah ke sini lagi
+                            // Pop create family page so it cant go back
                             popUpTo("create_family") { inclusive = true }
                         }
                     } catch (e: retrofit2.HttpException) {
@@ -107,11 +99,11 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
                         val errorMessage = try {
                             val errorBody = RetrofitClient.json.decodeFromString<ErrorResponse>(errorJson!!)
                             errorBody.error.message
-                        } catch (ex: Exception) {
+                        } catch (_: Exception) {
                             "Failed to create family"
                         }
                         Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         isLoading = false
                         Toast.makeText(context, "Network error. Check connection.", Toast.LENGTH_LONG).show()
                     }
@@ -119,7 +111,6 @@ fun CreateFamilyScreen(navController: NavController, tokenManager: TokenManager)
             }
         }
 
-        // Tampilkan indikator berputar di tengah layar saat loading
         if (isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }

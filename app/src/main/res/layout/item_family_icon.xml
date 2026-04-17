@@ -5,11 +5,11 @@
     android:id="@+id/cvIconContainer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
-    app:cardBackgroundColor="#F8F9FA"
-    app:cardCornerRadius="12dp"
+    android:layout_margin="4dp"
+    app:cardBackgroundColor="#F6F5F8"
+    app:cardCornerRadius="10dp"
     app:cardElevation="0dp"
-    app:strokeColor="#1976D2"
+    app:strokeColor="#1565C0"
     app:strokeWidth="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -18,15 +18,16 @@
 
         <ImageView
             android:id="@+id/ivFamilyIcon"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_margin="16dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_margin="14dp"
+            android:importantForAccessibility="no"
             android:scaleType="fitCenter"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:srcCompat="@drawable/ic_launcher_foreground" />
+            tools:srcCompat="@drawable/ic_broken_image" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

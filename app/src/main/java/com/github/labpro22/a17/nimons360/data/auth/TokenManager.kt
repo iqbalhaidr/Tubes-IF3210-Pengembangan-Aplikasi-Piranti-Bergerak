@@ -58,7 +58,7 @@ class TokenManager(private val context: Context) {
     }
 
     /**
-     * Mengambil email dari payload JWT secara manual.
+     * Extract email from payload JWT manually.
      */
     fun getEmailFromToken(token: String?): String? {
         if (token.isNullOrBlank()) return null
@@ -66,11 +66,8 @@ class TokenManager(private val context: Context) {
             val parts = token.split(".")
             if (parts.size < 2) return null
 
-            // Dekode bagian payload (indeks ke-1)
             val payload = String(Base64.decode(parts[1], Base64.DEFAULT))
             val jsonObject = JSONObject(payload)
-
-            // Mengambil field "email" dari dalam JWT
             jsonObject.getString("email")
         } catch (e: Exception) {
             null

@@ -47,15 +47,21 @@ data class FamilyDetailResponse(
     val data: Family
 )
 
-@Serializable
-data class ActionResponse(
-    val data: ActionData
-)
-
+/**
+ *  Data model for endpoint join family and leave family
+ *  - POST /api/family/join -> "joined": boolean
+ *  - POST /api/family/leave -> "left": boolean
+ */
 @Serializable
 data class ActionData(
     val joined: Boolean? = null,
     val left: Boolean? = null
+)
+
+/** Response wrapper for endpoint join family and leave family */
+@Serializable
+data class ActionResponse(
+    val data: ActionData
 )
 
 @Serializable

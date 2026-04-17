@@ -29,19 +29,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 
 fun formatCreatedDate(rawDate: String?): String {
-    if (rawDate == null) return "Unknown"
+    if (rawDate == null) return "Unknown Date"
     return try {
-        // Asumsi format dari server: 2024-03-15T...
+        // Server format: 2024-03-15T...
         val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         val outputFormat = SimpleDateFormat("MMM yyyy", Locale.getDefault())
         val date = inputFormat.parse(rawDate.substringBefore("T"))
         outputFormat.format(date!!)
-    } catch (e: Exception) {
-        rawDate.substringBefore("T") // Fallback jika gagal parse
+    } catch (_: Exception) {
+        rawDate.substringBefore("T")
     }
 }
 
@@ -51,62 +52,65 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
     var isLoading by remember { mutableStateOf(true) }
     var familyData by remember { mutableStateOf<Family?>(null) }
     var currentUserEmail by remember { mutableStateOf("") }
-    // Status untuk menampilkan/menyembunyikan pop-up
+
+    // Pop-up
     var showLeaveDialog by remember { mutableStateOf(false) }
     var showJoinDialog by remember { mutableStateOf(false) }
 
-    // Status untuk form input Join Family
+    // Pop-up form Join Family
     var familyCodeInput by remember { mutableStateOf("") }
     var joinErrorMsg by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
 
-    // Fungsi untuk menarik data dari server
     fun fetchFamilyDetail() {
         scope.launch {
             isLoading = true
             try {
-                val rawToken = tokenManager.tokenFlow.first() // Ambil token asli
-                currentUserEmail = tokenManager.getEmailFromToken(rawToken) ?: "" // Ekstrak emailnya
+                val rawToken = tokenManager.tokenFlow.first()
+                currentUserEmail = tokenManager.getEmailFromToken(rawToken) ?: ""
 
                 val bearer = "Bearer $rawToken"
                 val response = RetrofitClient.instance.getFamilyDetail(bearer, familyId)
                 familyData = response.data
-            } catch (e: Exception) {
-                // Biarkan kosong untuk sementara, idealnya tampilkan Toast error
+            } catch (_: Exception) {
+                Toast.makeText(
+                    context,
+                    "Failed to load family details",
+                    Toast.LENGTH_LONG
+                ).show()
             } finally {
                 isLoading = false
             }
         }
     }
 
-    // Jalankan fetch saat halaman pertama kali dibuka
     LaunchedEffect(familyId) {
         fetchFamilyDetail()
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidViewBinding(FragmentFamilyDetailBinding::inflate) {
-            // Tombol Back di pojok kiri atas
+            // Back button
             toolbar.setNavigationOnClickListener {
                 navController.popBackStack()
             }
 
-            // Jika data sudah berhasil diunduh, pasang ke UI
             familyData?.let { family ->
-                // 1. Data Umum
                 toolbar.title = family.name
                 tvFamilyName.text = family.name
                 ivFamilyIcon.load(family.iconUrl) { crossfade(true) }
 
-                val memberCount = family.members?.size ?: 0
-                val formattedDate = formatCreatedDate(family.createdAt) ?: "Unknown Date"
-                tvFamilySubtitle.text = "$memberCount member(s) • Created $formattedDate"
+                val memberCount = family.members.size
+                val formattedDate = formatCreatedDate(family.createdAt)
+                tvFamilySubtitle.text = context.getString(
+                    com.github.labpro22.a17.nimons360.R.string.family_detail_subtitle,
+                    memberCount,
+                    formattedDate
+                )
 
-                // 2. Wujud Ganda Berdasarkan Status Keanggotaan
+
                 val isMember = family.isMember == true
-
                 if (isMember) {
-                    // --- TAMPILAN JIKA SUDAH GABUNG ---
                     tvNotMemberBadge.visibility = View.GONE
                     cvJoinWarning.visibility = View.GONE
                     llNonMemberPlaceholder.visibility = View.GONE
@@ -117,17 +121,16 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                     rvMembers.visibility = View.VISIBLE
                     btnLeaveFamily.visibility = View.VISIBLE
 
-                    // Set Kode Family
                     tvCodeValue.text = family.familyCode ?: "------"
 
-                    // Set Daftar Anggota
+                    // Member list
                     rvMembers.layoutManager = LinearLayoutManager(toolbar.context)
                     rvMembers.adapter = FamilyMemberAdapter(
-                        members = family.members ?: emptyList(),
+                        members = family.members,
                         currentUserEmail = currentUserEmail
                     )
 
-                    // Logika Copy Code
+                    // Copy family code to clipboard
                     btnCopyCode.setOnClickListener { view ->
                         val clipboard = view.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         val clip = ClipData.newPlainText("Family Code", family.familyCode)
@@ -135,13 +138,11 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                         Toast.makeText(view.context, "Family code copied!", Toast.LENGTH_SHORT).show()
                     }
 
-                    // Logika Tombol Leave (Hanya memunculkan pop-up)
                     btnLeaveFamily.setOnClickListener {
                         showLeaveDialog = true
                     }
 
                 } else {
-                    // --- TAMPILAN JIKA BELUM GABUNG ---
                     cvFamilyCode.visibility = View.GONE
                     rvMembers.visibility = View.GONE
                     btnLeaveFamily.visibility = View.GONE
@@ -152,38 +153,33 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                     btnJoinFamily.visibility = View.VISIBLE
                     tvJoinHint.visibility = View.VISIBLE
 
-                    // --- LOGIKA DYNAMICAL SKELETON ---
                     val context = toolbar.context
-                    val memberCount = family.members?.size ?: 0
+                    val memberCount = family.members.size
 
-                    // Bersihkan isi placeholder sebelum mengisi ulang (agar tidak duplikat saat refresh)
+                    // Clear LinearLayout to prevent duplicates when refresh
                     llNonMemberPlaceholder.removeAllViews()
 
-                    // Tambahkan skeleton sebanyak jumlah member asli
+                    // Add skeleton as many as memberCount
                     repeat(memberCount) {
                         val skeletonView = android.view.LayoutInflater.from(context)
                             .inflate(com.github.labpro22.a17.nimons360.R.layout.item_family_member_skeleton, llNonMemberPlaceholder, false)
                         llNonMemberPlaceholder.addView(skeletonView)
                     }
 
-                    // Logika Tombol Join (Hanya memunculkan pop-up)
                     btnJoinFamily.setOnClickListener {
-                        familyCodeInput = "" // Kosongkan input
-                        joinErrorMsg = null // Hapus error sebelumnya
+                        familyCodeInput = ""
+                        joinErrorMsg = null
                         showJoinDialog = true
                     }
                 }
             }
         }
 
-        // Tampilkan loading spinner di tengah layar
         if (isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
 
-        // -------------------------------------------------------------
-        // POP-UP LEAVE FAMILY
-        // -------------------------------------------------------------
+        // Pop-up leave family
         if (showLeaveDialog) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { showLeaveDialog = false },
@@ -195,9 +191,24 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                         tint = androidx.compose.ui.graphics.Color(0xFFD32F2F)
                     )
                 },
-                title = { androidx.compose.material3.Text("Leave Family") },
+                title = { androidx.compose.material3.Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) {
+                            append("Leave Family")
+                        }
+                    }
+                ) },
+
                 text = {
-                    androidx.compose.material3.Text("Are you sure you want to leave ${familyData?.name}?")
+                    androidx.compose.material3.Text(
+                        text = buildAnnotatedString {
+                            append("Are you sure you want to leave ")
+                            withStyle(style = androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) {
+                                append("${familyData?.name}")
+                            }
+                            append("?")
+                        }
+                    )
                 },
                 confirmButton = {
                     androidx.compose.material3.Button(
@@ -210,7 +221,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                                     RetrofitClient.instance.leaveFamily(token, LeaveFamilyRequest(familyId))
                                     Toast.makeText(context, "Left family", Toast.LENGTH_SHORT).show()
                                     fetchFamilyDetail()
-                                } catch (e: Exception) {
+                                } catch (_: Exception) {
                                     isLoading = false
                                 }
                             }
@@ -230,9 +241,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
             )
         }
 
-        // -------------------------------------------------------------
-        // POP-UP JOIN FAMILY
-        // -------------------------------------------------------------
+        // Pop-up leave family
         if (showJoinDialog) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { showJoinDialog = false },
@@ -244,7 +253,13 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                         tint = androidx.compose.ui.graphics.Color(0xFF1976D2)
                     )
                 },
-                title = { androidx.compose.material3.Text("Join Family") },
+                title = { androidx.compose.material3.Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) {
+                            append("Join Family")
+                        }
+                    }
+                ) },
                 text = {
                     androidx.compose.foundation.layout.Column(
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -258,8 +273,8 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                         androidx.compose.material3.OutlinedTextField(
                             value = familyCodeInput,
                             onValueChange = {
-                                familyCodeInput = it.uppercase() // Paksa huruf kapital
-                                joinErrorMsg = null // Hapus error saat user mengetik ulang
+                                familyCodeInput = it.uppercase()
+                                joinErrorMsg = null
                             },
                             label = { androidx.compose.material3.Text("Family Code") },
                             isError = joinErrorMsg != null,
@@ -296,10 +311,10 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
                                     showJoinDialog = false
                                     Toast.makeText(context, "Joined family!", Toast.LENGTH_SHORT).show()
                                     fetchFamilyDetail()
-                                } catch (e: retrofit2.HttpException) {
+                                } catch (_: retrofit2.HttpException) {
                                     isLoading = false
-                                    joinErrorMsg = "Wrong Family Code!" // Tangkap error jika kode salah
-                                } catch (e: Exception) {
+                                    joinErrorMsg = "Wrong Family Code!"
+                                } catch (_: Exception) {
                                     isLoading = false
                                     joinErrorMsg = "Connection error"
                                 }

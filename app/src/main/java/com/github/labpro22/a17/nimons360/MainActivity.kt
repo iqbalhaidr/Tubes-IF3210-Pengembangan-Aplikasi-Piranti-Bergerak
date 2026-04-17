@@ -61,9 +61,7 @@ fun SplashScreen() {
 @Composable
 fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
     val navController = rememberNavController()
-    // UBAH BARIS INI SEMENTARA UNTUK TESTING
     val startDestination = if (isTokenValid) "main" else "login"
-    // val startDestination = "create_family"
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
@@ -81,20 +79,13 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
             route = "family_detail/{familyId}",
             arguments = listOf(navArgument("familyId") { type = NavType.IntType })
         ) { backStackEntry ->
-            // Menangkap parameter ID yang dikirimkan oleh layar sebelumnya
             val familyId = backStackEntry.arguments?.getInt("familyId") ?: return@composable
 
-            // TODO: Panggil layar Family Detail di sini dan kirimkan familyId-nya
             FamilyDetailScreen(
                 navController = navController,
                 tokenManager = tokenManager,
                 familyId = familyId
             )
-
-//            // Sebagai placeholder sementara agar tidak crash saat diuji coba:
-//            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-//                androidx.compose.material3.Text("Halaman Detail untuk Family ID: $familyId")
-//            }
         }
 
         // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
