@@ -66,9 +66,9 @@ fun MapScreen(
         val orientation by viewModel.myRotation.collectAsStateWithLifecycle()
         val families by viewModel.families.collectAsStateWithLifecycle()
         val selectedFamilyId by viewModel.selectedFamilyId.collectAsStateWithLifecycle()
-        val myUserId by viewModel.myUserId.collectAsStateWithLifecycle()
+        val session by viewModel.session.collectAsStateWithLifecycle()
+        val myUserId = session.id
 
-//        viewModel.loadFamilies()
         LaunchedEffect(Unit) {
             viewModel.loadFamilies()
         }

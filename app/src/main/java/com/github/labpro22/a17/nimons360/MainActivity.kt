@@ -2,6 +2,7 @@ package com.github.labpro22.a17.nimons360
 
 import android.Manifest
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -81,6 +82,10 @@ class MainActivity : ComponentActivity() {
     ) { permissions ->
         val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
         val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+
+        if (!coarseGranted && !fineGranted) {
+            Toast.makeText(this, "Location permission is required", Toast.LENGTH_LONG)
+        }
     }
 
     private fun checkAndRequestPermissions() {

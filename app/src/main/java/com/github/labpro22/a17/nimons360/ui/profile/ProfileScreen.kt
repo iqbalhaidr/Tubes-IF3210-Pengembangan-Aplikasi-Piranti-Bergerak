@@ -38,6 +38,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.databinding.FragmentProfileBinding
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +62,8 @@ fun ProfileScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is ProfileEvent.NameUpdated -> {
-                    TokenManager.saveUserInfo(uiState.fullName, uiState.email)
+                    val currentUserId = TokenManager.sessionFlow.first().id
+                    TokenManager.saveUserInfo(currentUserId, uiState.fullName, uiState.email)
                     Toast.makeText(context, "Nama berhasil diperbarui", Toast.LENGTH_SHORT).show()
                     sheetState.hide()
                     showSheet = false
@@ -130,7 +132,7 @@ fun ProfileScreen(
             // Sign out
             btnSignOut.setOnClickListener {
                 scope.launch {
-                    TokenManager.clearToken()
+                    TokenManager.clearSession()
                     navController.navigate("login") {
                         popUpTo(0) { inclusive = true }
                     }

@@ -15,10 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
-import android.util.Base64
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import kotlinx.coroutines.flow.first
-import org.json.JSONObject
 
 class LiveTrackingRepository(
     private val deviceStateManager: DeviceStateManager,
@@ -51,7 +49,7 @@ class LiveTrackingRepository(
                 var myName = "Me"
                 try {
                     val token = TokenManager.tokenFlow.first()
-                    if (!token.isNullOrBlank()) {
+                    if (token.isNotBlank()) {
                         val parts = token.split(".")
                         if (parts.size >= 2) {
                             val payload = String(android.util.Base64.decode(parts[1], android.util.Base64.DEFAULT))
@@ -61,7 +59,7 @@ class LiveTrackingRepository(
                             }
                         }
                     }
-                } catch (e: Exception) {}
+                } catch (_: Exception) {}
 
                 val presence = Presence(
                     name = myName,

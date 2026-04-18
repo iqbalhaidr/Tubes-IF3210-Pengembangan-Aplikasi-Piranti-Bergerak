@@ -30,7 +30,9 @@ fun LoginScreen(navController: NavController) {
 
     var isLoading by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .safeDrawingPadding()) {
         AndroidViewBinding(FragmentLoginBinding::inflate) {
             loginButton.isEnabled = !isLoading
 
@@ -51,10 +53,11 @@ fun LoginScreen(navController: NavController) {
                         val request = LoginRequest(email, password)
                         val response = RetrofitClient.getInstance().login(request)
 
-                        TokenManager.saveToken(response.data.token)
-                        TokenManager.saveUserInfo(
+                        TokenManager.saveUserSession(
+                            id = response.data.user.id,
                             name = response.data.user.fullName,
-                            email = response.data.user.email
+                            email = response.data.user.email,
+                            rawToken = response.data.token
                         )
                         navController.navigate("main") {
                             popUpTo("login") { inclusive = true }
