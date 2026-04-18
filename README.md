@@ -55,6 +55,6 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 | NIM | Nama | Tugas | Jam Kerja |
 |-----|------|-----|-----|
 | 13523063 | Syahrizal Bani Khairan | auth, login, families tab, map, websocket, openapi, family search, internet status | 20 |
-| 13523111 | Muhammad Iqbal Haidar | create family, family detail, join family, leave family, websocket | 20 |
+| 13523111 | Muhammad Iqbal Haidar | create family, family detail, join family, leave family, websocket, mark favorite location | 20 |
 | 13523117 | Ferdin Arsenarendra Purtadi | header, navbar, home, profile, logout, network sensing | 20 |
 
