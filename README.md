@@ -19,6 +19,7 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 ### Fitur Bonus
 - **Search Family** — Pencarian family berdasarkan nama pada halaman Families dengan filter "All" dan "My Families"
 - **Internet Status** — Mendeteksi dan mengirimkan status koneksi internet pengguna ("wifi" / "mobile") melalui WebSocket, ditampilkan pada detail pengguna lain di peta
+- **Mark Favorite Location** — Menandai suatu lokasi sebagai Favorite Location dengan penanda bintang di map
 
 ## Library yang Digunakan
 
@@ -47,6 +48,7 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 | **Family Detail (Member)** | <img src="./docs/images/Family_Detail_Member.jpg" width="200"> | **Family Detail (Non-Member)** | <img src="./docs/images/Family_Detail_NonMember.jpg" width="200"> |
 | **Join Family** | <img src="./docs/images/Join_Family.jpg" width="200"> | **Leave Family** | <img src="./docs/images/Leave_Family.jpg" width="200"> |
 | **Map** | <img src="./docs/images/Map.jpg" width="200"> | **Network Sensing** | <img src="./docs/images/Network_Sensing.jpg" width="200"> |
+| **Add Favorite Location** | <img src="./docs/images/Add_Location.jpg" width="200"> | **See, Edit, Delete Favorite Location** | <img src="./docs/images/See_Edit_Delete_Location.jpg" width="200"> |
 
 ## Kontributor
 

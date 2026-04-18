@@ -43,6 +43,14 @@ import com.github.labpro22.a17.nimons360.ui.components.OsmMap
 import com.github.labpro22.a17.nimons360.ui.components.ToggleButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import android.content.Context
+import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
+import com.github.labpro22.a17.nimons360.ui.components.FavLocation
+import androidx.compose.runtime.mutableStateOf
+import org.osmdroid.util.GeoPoint
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 
 
 @Composable
@@ -68,6 +76,22 @@ fun MapScreen(
         val selectedFamilyId by viewModel.selectedFamilyId.collectAsStateWithLifecycle()
         val myUserId by viewModel.myUserId.collectAsStateWithLifecycle()
 
+        val context = LocalContext.current
+        val sharedPrefs = remember { context.getSharedPreferences("fav_prefs", Context.MODE_PRIVATE) }
+
+        var favLocations by remember {
+            val jsonStr = sharedPrefs.getString("favs_${myUserId}", "[]") ?: "[]"
+            val list = try {
+                HttpProvider.json.decodeFromString<List<FavLocation>>(jsonStr)
+            } catch(e: Exception) { emptyList() }
+            mutableStateOf(list)
+        }
+
+        var showFavDialog by remember { mutableStateOf<GeoPoint?>(null) }
+        var favNameInput by remember { mutableStateOf("") }
+        var selectedFav by remember { mutableStateOf<FavLocation?>(null) }
+        var editFavNameInput by remember { mutableStateOf("") }
+
 //        viewModel.loadFamilies()
         LaunchedEffect(Unit) {
             viewModel.loadFamilies()
@@ -80,7 +104,16 @@ fun MapScreen(
             cameraState = viewModel.cameraState,
             onCameraChanged = { viewModel.cameraState = it },
             myUserId = myUserId,
-            orientation = orientation
+            orientation = orientation,
+            favLocations = favLocations,
+            onMapLongClick = { geoPoint ->
+                favNameInput = ""
+                showFavDialog = geoPoint
+            },
+            onFavMarkerClick = { fav ->
+                selectedFav = fav
+                editFavNameInput = fav.name
+            }
         )
         Column(modifier.padding(0.dp, 30.dp, 0.dp, 0.dp)) {
 //            SearchBar(
@@ -142,6 +175,125 @@ fun MapScreen(
                     MemberStatus(memberPresence = member)
                 }
             }
+        }
+
+        if (showFavDialog != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { showFavDialog = null },
+                containerColor = Color.White,
+                title = { Text("Mark Favorite Location") },
+                text = {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = favNameInput,
+                        onValueChange = { favNameInput = it },
+                        label = { Text("Location Name (e.g., Home)") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.Button(
+                        onClick = {
+                            val newFav = FavLocation(
+                                name = favNameInput.ifBlank { "Favorite" },
+                                lat = showFavDialog!!.latitude,
+                                lon = showFavDialog!!.longitude
+                            )
+                            val newList = favLocations + newFav
+                            favLocations = newList
+
+                            sharedPrefs.edit {
+                                putString(
+                                    "favs_${myUserId}",
+                                    HttpProvider.json.encodeToString(newList)
+                                )
+                            }
+
+                            showFavDialog = null
+                        },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF1976D2)
+                        )
+                    ) {
+                        Text("Save Marker")
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { showFavDialog = null }) {
+                        Text("Cancel", color = Color.Gray)
+                    }
+                }
+            )
+        }
+
+        if (selectedFav != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { selectedFav = null },
+                containerColor = Color.White,
+                title = { Text("Location Details") },
+                text = {
+                    Column {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = editFavNameInput,
+                            onValueChange = { editFavNameInput = it },
+                            label = { Text("Location Name") },
+                            singleLine = true
+                        )
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.Button(
+                        onClick = {
+                            val newList = favLocations.map { location ->
+                                if (location.lat == selectedFav!!.lat && location.lon == selectedFav!!.lon) {
+                                    location.copy(name = editFavNameInput.ifBlank { "Favorite" })
+                                } else {
+                                    location
+                                }
+                            }
+                            favLocations = newList
+                            sharedPrefs.edit {
+                                putString(
+                                    "favs_${myUserId}",
+                                    HttpProvider.json.encodeToString(newList)
+                                )
+                            }
+                            selectedFav = null
+                        },
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF1565C0)
+                        )
+                    ) {
+                        Text("Save")
+                    }
+                },
+                dismissButton = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                val newList = favLocations.filterNot { location ->
+                                    location.lat == selectedFav!!.lat && location.lon == selectedFav!!.lon
+                                }
+                                favLocations = newList
+                                sharedPrefs.edit {
+                                    putString(
+                                        "favs_${myUserId}",
+                                        HttpProvider.json.encodeToString(newList)
+                                    )
+                                }
+                                selectedFav = null
+                            }
+                        ) {
+                            Text("Delete", color = Color(0xFFD32F2F))
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        androidx.compose.material3.TextButton(onClick = { selectedFav = null }) {
+                            Text("Cancel", color = Color.Gray)
+                        }
+                    }
+                }
+            )
         }
     }
 }

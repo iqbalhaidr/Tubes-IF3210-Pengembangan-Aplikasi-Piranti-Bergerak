@@ -30,6 +30,10 @@ import org.osmdroid.views.overlay.Marker
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.toColorInt
 import androidx.core.graphics.drawable.toDrawable
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class FavLocation(val name: String, val lat: Double, val lon: Double)
 
 const val INITIAL_ZOOM = 18.5
 const val POINTER_PHASE = 90.0
@@ -48,13 +52,18 @@ fun OsmMap(
     cameraState: MapCameraState?,
     onCameraChanged: (MapCameraState) -> Unit,
     myUserId: Int,
-    orientation: Double
+    orientation: Double,
+    favLocations: List<FavLocation>,
+    onMapLongClick: (GeoPoint) -> Unit,
+    onFavMarkerClick: (FavLocation) -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val markersMap = remember { mutableMapOf<Int, Pair<Marker, Marker>>() }
+    val favMarkersMap = remember { mutableMapOf<String, Marker>() }
     val currentFocusMember by rememberUpdatedState(focusMember)
+    val currentOnFavClick by rememberUpdatedState(onFavMarkerClick)
     var hasInitiallyCentered by remember { mutableStateOf(false) }
 
     val mapView = remember {
@@ -78,7 +87,10 @@ fun OsmMap(
                     currentFocusMember(null)
                     return true
                 }
-                override fun longPressHelper(p: GeoPoint?) = false
+                override fun longPressHelper(p: GeoPoint?): Boolean {
+                    p?.let { onMapLongClick(it) }
+                    return true
+                }
             }
 
             overlays.add(MapEventsOverlay(eventsReceiver))
@@ -185,6 +197,33 @@ fun OsmMap(
                 }
             }
 
+            val favIds = favLocations.map { "${it.lat},${it.lon}" }.toSet()
+            favLocations.forEach { fav ->
+                val id = "${fav.lat},${fav.lon}"
+                if (!favMarkersMap.containsKey(id)) {
+                    val marker = createFavMarker(view, fav, context) {
+                        currentOnFavClick(fav)
+                    }
+                    view.overlays.add(marker)
+                    favMarkersMap[id] = marker
+                } else {
+                    val existingMarker = favMarkersMap[id]
+                    existingMarker?.setOnMarkerClickListener { _, _ ->
+                        currentOnFavClick(fav)
+                        true
+                    }
+                }
+            }
+
+            val favIterator = favMarkersMap.entries.iterator()
+            while (favIterator.hasNext()) {
+                val entry = favIterator.next()
+                if (entry.key !in favIds) {
+                    view.overlays.remove(entry.value)
+                    favIterator.remove()
+                }
+            }
+
             view.invalidate()
         }
     )
@@ -264,6 +303,42 @@ private fun createAvatarMarker(
         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
         infoWindow = null
         isFlat = true
+        setOnMarkerClickListener { _, _ ->
+            onClick()
+            true
+        }
+    }
+}
+
+private fun createFavDrawable(context: Context): BitmapDrawable {
+    val density = context.resources.displayMetrics.density
+    val size = (32 * density).toInt()
+    val bitmap = createBitmap(size, size)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    paint.color = "#FFD700".toColorInt()
+    canvas.drawCircle(size/2f, size/2f, size/2f, paint)
+
+    paint.color = android.graphics.Color.BLACK
+    paint.textSize = size * 0.6f
+    paint.textAlign = Paint.Align.CENTER
+    canvas.drawText("★", size/2f, size/2f - (paint.descent() + paint.ascent())/2f, paint)
+
+    return bitmap.toDrawable(context.resources)
+}
+
+private fun createFavMarker(
+    view: MapView,
+    fav: FavLocation,
+    context: Context,
+    onClick: () -> Unit
+): Marker {
+    return Marker(view).apply {
+        icon = createFavDrawable(context)
+        position = GeoPoint(fav.lat, fav.lon)
+        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+        infoWindow = null
         setOnMarkerClickListener { _, _ ->
             onClick()
             true
