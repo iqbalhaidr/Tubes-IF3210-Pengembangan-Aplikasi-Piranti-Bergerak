@@ -6,7 +6,7 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 
 | Nama | NIM |
 |------|-----|
-| SyahRizal Bani Khairan | 13523063 |
+| Syahrizal Bani Khairan | 13523063 |
 | Muhammad Iqbal Haidar | 13523111 |
 | Ferdin Arsenarendra Purtadi | 13523117 |
 
@@ -29,8 +29,9 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 - **Network Sensing** — Deteksi koneksi internet dan notifikasi saat offline
 
 ### Fitur Bonus
-- **Mark Favorite** — Pin/unpin family ke bagian atas daftar (disimpan lokal dengan Room)
-- **Accessibility Testing** — Pengujian aksesibilitas menggunakan Accessibility Scanner dengan perbaikan kontras, touch target, dan screen reader
+- **Search Family** — Pencarian family berdasarkan nama pada halaman Families dengan filter "All" dan "My Families"
+- **Internet Status** — Mendeteksi dan mengirimkan status koneksi internet pengguna ("wifi" / "mobile") melalui WebSocket, ditampilkan pada detail pengguna lain di peta
+- **Accessibility Testing** — Pengujian aksesibilitas menggunakan Accessibility Scanner dengan perbaikan kontras warna, touch target, label screen reader, dan duplikat deskripsi
 
 ## Library yang Digunakan
 
