@@ -2,11 +2,16 @@ package com.github.labpro22.a17.nimons360.ui.families
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.github.labpro22.a17.nimons360.data.local.dao.FamilyDao
 import com.github.labpro22.a17.nimons360.data.local.entity.PinnedFamilyEntity
 import com.github.labpro22.a17.nimons360.data.remote.ApiService
 import com.github.labpro22.a17.nimons360.data.remote.model.Family
+import com.github.labpro22.a17.nimons360.data.repository.LiveTrackingRepository
+import com.github.labpro22.a17.nimons360.data.state.DeviceStateManager
+import com.github.labpro22.a17.nimons360.data.websocket.LiveWebSocket
+import com.github.labpro22.a17.nimons360.ui.map.MapViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,10 +34,6 @@ class FamiliesViewModel(
     private val familyDao: FamilyDao,
     private val apiService: ApiService
 ): ViewModel() {
-    init {
-        loadFamilies()
-    }
-
     private val _searchFamilyQuery = MutableStateFlow("")
     private val _filterMyFamilies = MutableStateFlow(false)
     private val _allFamilies = MutableStateFlow<List<Family>>(emptyList())
@@ -52,6 +53,7 @@ class FamiliesViewModel(
             matchesSearch && matchesOwnership
         }
     }
+    private val _isRefreshing = MutableStateFlow(false)
 
     // STATE
     val searchFamilyQuery: StateFlow<String> = _searchFamilyQuery.asStateFlow()
@@ -66,6 +68,7 @@ class FamiliesViewModel(
             .filter { it.id !in pinnedIds }
             .map { it.toUIModel() }
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    val isRefreshing = _isRefreshing.asStateFlow()
 
     // SETTER
     fun updateFamilyQuery(query: String) { _searchFamilyQuery.update { query } }
@@ -86,6 +89,7 @@ class FamiliesViewModel(
     // FETCH
     fun loadFamilies() {
         viewModelScope.launch {
+            _isRefreshing.value = true
             val resultAsync = async { runCatching { apiService.getAllFamilies() } }
             val myFamilyResultAsync = async { runCatching { apiService.getMyFamilies() } }
 
@@ -107,9 +111,28 @@ class FamiliesViewModel(
             }.onFailure { exception ->
                 Log.e("FamiliesViewModel", "Failed to load my families", exception)
             }
+
+            _isRefreshing.value = false
         }
     }
 
     // HELPER
     private fun Family.toUIModel() = FamilyUIModel(id, name, iconUrl)
+
+    init {
+        loadFamilies()
+    }
+
+    class Factory(
+        private val dao: FamilyDao,
+        private val apiService: ApiService
+    ) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(FamiliesViewModel::class.java)) {
+                @Suppress("UNCHECKED_CAST")
+                return FamiliesViewModel(dao, apiService) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
 }
