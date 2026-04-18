@@ -47,11 +47,11 @@ fun OsmMap(
     focusMember: (Int?) -> Unit,
     cameraState: MapCameraState?,
     onCameraChanged: (MapCameraState) -> Unit,
+    myUserId: Int,
     orientation: Double
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val MY_USER_ID = 20     // TODO: update actual info
 
     val markersMap = remember { mutableMapOf<Int, Pair<Marker, Marker>>() }
     val currentFocusMember by rememberUpdatedState(focusMember)
@@ -151,7 +151,7 @@ fun OsmMap(
                 pointer.position = position
                 avatar.position = position
 
-                if (member.userId != MY_USER_ID) {
+                if (member.userId != myUserId) {
                     pointer.rotation = member.rotation.toFloat() + POINTER_PHASE.toFloat()
                     avatar.rotation = 0f
                 }
@@ -168,13 +168,13 @@ fun OsmMap(
                 }
             }
 
-            markersMap[MY_USER_ID]?.let { (pointer, avatar) ->
+            markersMap[myUserId]?.let { (pointer, avatar) ->
                 pointer.rotation = orientation.toFloat() + POINTER_PHASE.toFloat()
                 avatar.rotation = 0f
             }
 
             if (!hasInitiallyCentered) {
-                val me = members.find { it.userId == MY_USER_ID }
+                val me = members.find { it.userId == myUserId }
                 if (me != null) {
                     val initialPoint = GeoPoint(me.latitude, me.longitude)
 
