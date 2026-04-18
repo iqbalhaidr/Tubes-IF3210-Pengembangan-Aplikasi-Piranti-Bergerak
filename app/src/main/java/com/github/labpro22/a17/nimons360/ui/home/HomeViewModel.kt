@@ -1,10 +1,15 @@
 package com.github.labpro22.a17.nimons360.ui.home
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.github.labpro22.a17.nimons360.data.remote.ApiService
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.data.remote.model.Family
+import com.github.labpro22.a17.nimons360.data.repository.LiveTrackingRepository
+import com.github.labpro22.a17.nimons360.data.state.DeviceStateManager
+import com.github.labpro22.a17.nimons360.data.websocket.LiveWebSocket
+import com.github.labpro22.a17.nimons360.ui.map.MapViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +22,8 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val myFamilies: List<Family> = emptyList(),
     val discoverFamilies: List<Family> = emptyList(),
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
+    val initiallyLoaded: Boolean = false,
     val error: String? = null
 )
 
@@ -26,7 +32,9 @@ sealed class HomeEvent {
     data object SessionExpired : HomeEvent()
 }
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(
+    private val apiService: ApiService
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
 
@@ -38,7 +46,7 @@ class HomeViewModel : ViewModel() {
     val events = _events.receiveAsFlow()
 
     // Fetch data from 2 endpoints
-    fun loadData(apiService: ApiService) {
+    fun loadData() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
@@ -63,6 +71,7 @@ class HomeViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        initiallyLoaded = true,
                         myFamilies = myFamiliesResult.getOrNull()?.data ?: emptyList(),
                         discoverFamilies = discoverResult.getOrNull()?.data ?: emptyList()
                     )
@@ -72,6 +81,20 @@ class HomeViewModel : ViewModel() {
                     it.copy(isLoading = false, error = "Gagal memuat data. Periksa koneksi.")
                 }
             }
+        }
+    }
+
+    init {
+        loadData()
+    }
+
+    class Factory(private val apiService: ApiService) : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
+                @Suppress("UNCHECKED_CAST")
+                return HomeViewModel(apiService) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }
 }

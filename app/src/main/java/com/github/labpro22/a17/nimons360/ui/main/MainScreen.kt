@@ -61,7 +61,6 @@ private data class NavItem(val label: String, val icon: ImageVector)
 fun MainScreen(
     navController: NavController
 ) {
-    val token by TokenManager.tokenFlow.collectAsState(initial = null)
     val userName by TokenManager.userNameFlow.collectAsState(initial = "")
     val context = LocalContext.current
 
@@ -70,7 +69,9 @@ fun MainScreen(
     val deviceStateManager = DeviceStateManager(context)
     val repository = LiveTrackingRepository(deviceStateManager, WebSocketClient)
 
-    val homeViewModel: HomeViewModel = viewModel()
+    val homeViewModel: HomeViewModel = viewModel(
+        factory = HomeViewModel.Factory(apiService)
+    )
     val mapViewModel: MapViewModel = viewModel(
         factory = MapViewModel.Factory(repository, WebSocketClient, deviceStateManager, apiService)
     )
@@ -145,13 +146,10 @@ fun MainScreen(
         Box(
             modifier = Modifier.fillMaxSize()
         ) {
-            val currentToken = token ?: return@Box
 
             when (selectedTab) {
                 0 -> HomeScreen(
                     modifier = Modifier.padding(paddingValues),
-                    token = currentToken,
-                    apiService = apiService,
                     viewModel = homeViewModel,
                     onNavigateToFamilyDetail = { familyId ->
                         navController.navigate("family_detail/$familyId")
