@@ -67,7 +67,7 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 
 | Nama | Jam |
 |------|-----|
-| Rizal Bani Khairan | |
+| Syahrizal Bani Khairan | |
 | Muhammad Iqbal Haidar | |
 | Ferdin Arsenarendra Purtadi | |
 
