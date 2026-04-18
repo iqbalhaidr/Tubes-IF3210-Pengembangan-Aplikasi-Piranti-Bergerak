@@ -3,6 +3,7 @@
     <style name="Base.Theme.Nimons360" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/main_text</item>
     </style>
 
     <style name="Theme.Nimons360" parent="Base.Theme.Nimons360" />
