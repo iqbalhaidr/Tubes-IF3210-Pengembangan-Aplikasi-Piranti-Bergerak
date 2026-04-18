@@ -1,42 +1,28 @@
-# if3210-ms1-tubes-2026
-# Nimons360
+# Nimons360, Location Sharing Application
 
-Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna memantau lokasi anggota keluarga secara real-time, bergabung ke grup keluarga, dan berinteraksi melalui peta interaktif.
+Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna memantau lokasi anggota keluarga secara real-time, bergabung ke grup keluarga, dan berinteraksi melalui peta interaktif. Dikembangkan menggunakan Kotlin-Android Native dengan XML (Halaman login, profile, create family, family details) dan Jetpack Compose (halaman home, map, families).
 
-## Anggota Kelompok
-
-| Nama | NIM |
-|------|-----|
-| Syahrizal Bani Khairan | 13523063 |
-| Muhammad Iqbal Haidar | 13523111 |
-| Ferdin Arsenarendra Purtadi | 13523117 |
-
-## Pembagian Tugas
-
-| Fitur | Pengerjaan |
-|-------|------------|
-| | |
-
-## Fitur yang Diimplementasikan
+## Spesifikasi yang Diimplementasikan
 
 ### Fitur Wajib
 - **Login** — Autentikasi pengguna dengan email dan password
-- **Profile** — Melihat dan mengubah nama profil pengguna
 - **Home** — Menampilkan daftar family yang diikuti dan ditemukan
-- **Map** — Peta interaktif dengan pelacakan lokasi real-time via WebSocket
-- **Families** — Daftar semua family dengan fitur pencarian dan filter
-- **Family Detail** — Detail family, daftar anggota, kode bergabung, leave family
 - **Create Family** — Membuat family baru dengan nama dan ikon
+- **Family Detail** — Detail family, daftar anggota, kode bergabung, leave family
+- **Join & Leave Family** — Fungsional untuk masuk dan keluar family
+- **Families** — Daftar semua family dengan fitur pencarian, pinned, dan filter
+- **Map & GPS** — Peta interaktif dengan pelacakan lokasi real-time via WebSocket
+- **Profile** — Melihat dan mengubah nama profil pengguna serta logout
 - **Network Sensing** — Deteksi koneksi internet dan notifikasi saat offline
+- **Spesifikasi OpenAPI** — Spesifikasi OpenAPI untuk setiap kontrak OpenAPI
 
 ### Fitur Bonus
 - **Search Family** — Pencarian family berdasarkan nama pada halaman Families dengan filter "All" dan "My Families"
 - **Internet Status** — Mendeteksi dan mengirimkan status koneksi internet pengguna ("wifi" / "mobile") melalui WebSocket, ditampilkan pada detail pengguna lain di peta
-- **Accessibility Testing** — Pengujian aksesibilitas menggunakan Accessibility Scanner dengan perbaikan kontras warna, touch target, label screen reader, dan duplikat deskripsi
 
 ## Library yang Digunakan
 
-| Library | Kegunaan |
+| Library | Fungsi |
 |---------|----------|
 | Jetpack Compose + Material3 | UI framework deklaratif |
 | Navigation Compose | Navigasi antar screen |
@@ -53,21 +39,20 @@ Aplikasi pelacak lokasi keluarga berbasis Android yang memungkinkan pengguna mem
 
 ## Screenshot
 
-<!-- Tambahkan screenshot aplikasi di sini -->
+| Keterangan | Screenshot | Keterangan | Screenshot |
+|------------|------------|------------|------------|
+| **Login** | <img src="./docs/images/Login.jpg" width="200"> | **Home** | <img src="./docs/images/Home.jpg" width="200"> |
+| **Profile** | <img src="./docs/images/Profile.jpg" width="200"> | **Edit Profile** | <img src="./docs/images/Edit_Profile.jpg" width="200"> |
+| **Create Family** | <img src="./docs/images/Create_Family.jpg" width="200"> | **Families Tab** | <img src="./docs/images/Families.jpg" width="200"> |
+| **Family Detail (Member)** | <img src="./docs/images/Family_Detail_Member.jpg" width="200"> | **Family Detail (Non-Member)** | <img src="./docs/images/Family_Detail_NonMember.jpg" width="200"> |
+| **Join Family** | <img src="./docs/images/Join_Family.jpg" width="200"> | **Leave Family** | <img src="./docs/images/Leave_Family.jpg" width="200"> |
+| **Map** | <img src="./docs/images/Map.jpg" width="200"> | **Network Sensing** | <img src="./docs/images/Network_Sensing.jpg" width="200"> |
 
-| Login | Home | Map |
-|-------|------|-----|
-| | | |
+## Kontributor
 
-| Families | Family Detail | Profile |
-|----------|---------------|---------|
-| | | |
-
-## Jumlah Jam Pengerjaan
-
-| Nama | Jam |
-|------|-----|
-| Syahrizal Bani Khairan | |
-| Muhammad Iqbal Haidar | |
-| Ferdin Arsenarendra Purtadi | |
+| NIM | Nama | Tugas | Jam Kerja |
+|-----|------|-----|-----|
+| 13523063 | Syahrizal Bani Khairan | auth, login, families tab, map, websocket, openapi, family search, internet status | 20 |
+| 13523111 | Muhammad Iqbal Haidar | create family, family detail, join family, leave family, websocket | 20 |
+| 13523117 | Ferdin Arsenarendra Purtadi | header, navbar, home, profile, logout, network sensing | 20 |
 
