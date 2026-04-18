@@ -43,7 +43,7 @@ class LiveTrackingRepository(
                 val finalRotation = if (lastLocation.hasBearing() && lastLocation.speed > 0.5) {
                     lastLocation.bearing.toDouble()
                 } else {
-                    deviceStateManager.currentHeading
+                    deviceStateManager.currentHeading.value
                 }
 
                 var myName = "Me"
@@ -85,11 +85,13 @@ class LiveTrackingRepository(
 
     fun startLiveTracking() {
         Log.d("LiveTrackingRepository", "Start live tracking")
+        deviceStateManager.startOrientationUpdates()
         deviceStateManager.startLocationUpdates(UPDATE_INTERVAL, locationCallback)
     }
 
     fun stopLiveTracking() {
         Log.d("LiveTrackingRepository", "Stopped live tracking")
         deviceStateManager.stopLocationUpdates(locationCallback)
+        deviceStateManager.stopOrientationUpdates()
     }
 }

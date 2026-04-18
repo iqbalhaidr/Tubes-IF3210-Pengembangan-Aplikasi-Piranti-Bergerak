@@ -42,7 +42,7 @@ class MapViewModel(
     private val apiService: ApiService,
     private val tokenManager: TokenManager
 ): ViewModel() {
-    val session: StateFlow<UserSession> = TokenManager.sessionFlow
+    val session: StateFlow<UserSession> = tokenManager.sessionFlow
         .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5000), initialValue = UserSession())
 
     private val TIMEOUT_MILLIS = 5000L
@@ -53,8 +53,7 @@ class MapViewModel(
 
     // === Device state
     var cameraState: MapCameraState? = SPAWN_POINT
-    private val _myRotation = MutableStateFlow(0.0)
-    val myRotation = _myRotation.asStateFlow()
+    val myRotation: StateFlow<Double> = deviceState.currentHeading
 
     // === Presence state
     private val _focusedMemberId = MutableStateFlow<Int?>(null)
@@ -73,15 +72,13 @@ class MapViewModel(
     val selectedFamilyId = _selectedFamilyId.asStateFlow()
 
     init {
-        websocket.openConnection(TokenManager)
+        websocket.openConnection(tokenManager)
 
         viewModelScope.launch {
             try {
                 val response = apiService.getMe().data
                 tokenManager.saveUserInfo(response.id, response.fullName, response.email)
-            } catch (_: Exception) {
-                tokenManager.saveUserInfo(0, "Me", "")
-            }
+            } catch (_: Exception) { }
         }
 
         viewModelScope.launch {
@@ -174,12 +171,6 @@ class MapViewModel(
                 if (changed) syncMembersFlow()
             }
         }
-
-        viewModelScope.launch {
-            deviceState.getOrientationFlow().collect { rotation ->
-                _myRotation.value = rotation
-            }
-        }
     }
 
     override fun onCleared() {
@@ -197,13 +188,11 @@ class MapViewModel(
     fun stopTracking() {
         _isLive.value = false
         repository.stopLiveTracking()
-        deviceState.startOrientationUpdates()
     }
 
     // === Presence
     fun updateFocusedMember(userId: Int?) {
         _focusedMemberId.value = userId
-        deviceState.stopOrientationUpdates()
     }
 
     private fun updatePresence(presence: Message.MemberPresenceUpdated) {
@@ -226,8 +215,6 @@ class MapViewModel(
         } else {
             null
         }
-
-        Log.d("MapViewModel", "👥 members count=${presenceCache.size}")
 
         // Filter members with expired update
         _members.value = presenceCache.values
@@ -257,6 +244,7 @@ class MapViewModel(
             try {
                 val response = apiService.getMyFamilies().data
                 _families.value = response
+                syncMembersFlow()
             } catch (e: Exception) {
                 Log.e("MapViewModel", "Failed to load families", e)
             }
@@ -269,11 +257,6 @@ class MapViewModel(
     }
 
     // ===
-
-//    override fun onCleared() {
-//        stopTracking()
-//        super.onCleared()
-//    }
 
     class Factory(private val repo: LiveTrackingRepository, private val websocket: LiveWebSocket, private val deviceState: DeviceStateManager, private val apiService: ApiService, private val tokenManager: TokenManager) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {

@@ -32,7 +32,6 @@ import androidx.core.graphics.toColorInt
 import androidx.core.graphics.drawable.toDrawable
 
 const val INITIAL_ZOOM = 18.5
-const val POINTER_PHASE = 90.0
 
 data class MapCameraState(
     val center: GeoPoint,
@@ -152,7 +151,7 @@ fun OsmMap(
                 avatar.position = position
 
                 if (member.userId != myUserId) {
-                    pointer.rotation = member.rotation.toFloat() + POINTER_PHASE.toFloat()
+                    pointer.rotation = -member.rotation.toFloat()
                     avatar.rotation = 0f
                 }
             }
@@ -169,7 +168,7 @@ fun OsmMap(
             }
 
             markersMap[myUserId]?.let { (pointer, avatar) ->
-                pointer.rotation = orientation.toFloat() + POINTER_PHASE.toFloat()
+                pointer.rotation = -orientation.toFloat()
                 avatar.rotation = 0f
             }
 
