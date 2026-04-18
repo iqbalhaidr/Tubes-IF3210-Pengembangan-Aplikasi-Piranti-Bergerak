@@ -171,7 +171,8 @@ fun MainScreen(
 
                 2 -> FamiliesScreen(
                     Modifier.padding(paddingValues),
-                    familiesViewModel
+                    navController = navController,
+                    viewModel = familiesViewModel
                 )
             }
         }

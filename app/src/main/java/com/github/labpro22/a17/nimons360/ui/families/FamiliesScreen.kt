@@ -33,11 +33,13 @@ import com.github.labpro22.a17.nimons360.ui.components.ToggleButton
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import androidx.navigation.NavController
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FamiliesScreen(
     modifier: Modifier = Modifier,
+    navController: NavController,
     viewModel: FamiliesViewModel = viewModel()
 ) {
     val searchFamilyQuery by viewModel.searchFamilyQuery.collectAsStateWithLifecycle()
@@ -63,14 +65,16 @@ fun FamiliesScreen(
                 headerTitle = "PINNED",
                 families = pinnedFamily,
                 isPinned = true,
-                emptyMessage = null
+                emptyMessage = null,
+                navController = navController
             )
             familyItemGroup(
                 viewModel = viewModel,
                 headerTitle = "ALL FAMILIES",
                 families = unpinnedFamily,
                 isPinned = false,
-                emptyMessage = if (pinnedFamily.isEmpty()) "Belum ada Family..." else "Semua Family dipin"
+                emptyMessage = if (pinnedFamily.isEmpty()) "Belum ada Family..." else "Semua Family dipin",
+                navController = navController
             )
             item("END_SPACER") { Spacer(modifier = Modifier.height(100.dp).animateItem()) }
         }
@@ -83,7 +87,8 @@ fun LazyListScope.familyItemGroup(
     headerTitle: String,
     families: List<FamilyUIModel>,
     isPinned: Boolean,
-    emptyMessage: String?
+    emptyMessage: String?,
+    navController: NavController
 ) {
     if (families.isEmpty() && emptyMessage == null)
         return
@@ -110,7 +115,7 @@ fun LazyListScope.familyItemGroup(
         val isFirst = index == 0
         val isLast = index == families.lastIndex
 
-        FamilyItem(family, viewModel, isPinned, isFirst, isLast, modifier = Modifier.animateItem())
+        FamilyItem(family, viewModel, isPinned, isFirst, isLast, modifier = Modifier.animateItem(), navController = navController)
         if (!isLast) {
             HorizontalDivider(
                 thickness = 1.dp,
@@ -122,7 +127,7 @@ fun LazyListScope.familyItemGroup(
 }
 
 @Composable
-fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, isPinned: Boolean, isFirst: Boolean, isLast: Boolean, modifier: Modifier = Modifier) {
+fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, isPinned: Boolean, isFirst: Boolean, isLast: Boolean, modifier: Modifier = Modifier, navController: NavController) {
     val cornerRadius = 12.dp
     val shape = when {
         isFirst && isLast -> RoundedCornerShape(cornerRadius)
@@ -135,7 +140,9 @@ fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, isPinned: Bo
         shape = shape,
         shadowElevation = 2.dp,
         color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { navController.navigate("family_detail/${family.id}") }  // add this
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
