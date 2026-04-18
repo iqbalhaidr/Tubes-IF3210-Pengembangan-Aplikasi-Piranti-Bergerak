@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +34,7 @@ import androidx.navigation.NavController
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.unit.sp
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.databinding.FragmentProfileBinding
@@ -90,6 +90,31 @@ fun ProfileScreen(
             // Bind data
             val initial = uiState.fullName.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
             tvAvatarInitial.text = initial
+
+            // Dynamic avatar color based on name
+            val avatarColors = listOf(
+                0xFF1565C0.toInt(), // biru
+                0xFF2E7D32.toInt(), // hijau
+                0xFF6A1B9A.toInt(), // ungu
+                0xFFE65100.toInt(), // oranye
+                0xFFC62828.toInt(), // merah
+                0xFF00838F.toInt(), // teal
+                0xFF4527A0.toInt(), // indigo
+                0xFF558B2F.toInt(), // hijau tua
+                0xFF00695C.toInt(), // hijau teal gelap
+                0xFF283593.toInt(), // biru gelap
+                0xFF6D4C41.toInt(), // coklat
+                0xFF37474F.toInt(), // abu-abu biru
+                0xFFAD1457.toInt(), // pink gelap
+                0xFF0277BD.toInt(), // biru muda
+                0xFF4E342E.toInt(), // coklat tua
+                0xFF00600F.toInt(), // hijau gelap
+            )
+            val colorIndex = Math.abs(uiState.email.hashCode()) % avatarColors.size
+            tvAvatarInitial.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(avatarColors[colorIndex])
+            }
             tvName.text = uiState.fullName
             tvEmail.text = uiState.email
             tvEmailInfo.text = uiState.email
