@@ -4,6 +4,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,17 +30,22 @@ fun LoginScreen(navController: NavController) {
 
     var isLoading by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         AndroidViewBinding(FragmentLoginBinding::inflate) {
             loginButton.isEnabled = !isLoading
 
             loginButton.setOnClickListener { view ->
                 val context = view.context
-                isLoading = true
 
                 val email = emailEdit.text.toString().trim()
                 val password = passwordEdit.text.toString()
 
+                if (email == "" || password == "") {
+                    Toast.makeText(context, "Email and Password cannot be empty", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                isLoading = true
                 scope.launch {
                     try {
                         val request = LoginRequest(email, password)
@@ -56,22 +62,21 @@ fun LoginScreen(navController: NavController) {
                         
                         Toast.makeText(context, "Welcome back ${response.data.user.fullName}", Toast.LENGTH_SHORT).show()
                     } catch (e: retrofit2.HttpException) {
-                        isLoading = false
-
                         val errorJson = e.response()?.errorBody()?.string()
                         val errorMessage = try {
                             val errorBody = HttpProvider.json.decodeFromString<ErrorResponse>(errorJson!!)
-                            errorBody.error.message
-                        } catch (e: Exception) {
+                            errorBody.error.message.substringBefore(",").substringBefore(":").trim()
+                        } catch (_: Exception) {
                             "An unexpected error occurred"
                         }
 
                         Log.e("LOGIN_ERROR", "Server response $errorMessage")
                         Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
                     } catch (_: Exception) {
-                        isLoading = false
                         Log.e("LOGIN_ERROR", "Check your connection")
                         Toast.makeText(context, "Unknown error. Check your connection", Toast.LENGTH_LONG).show()
+                    } finally {
+                        isLoading = false
                     }
                 }
             }

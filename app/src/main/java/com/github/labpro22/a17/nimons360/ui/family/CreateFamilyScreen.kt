@@ -3,6 +3,7 @@ package com.github.labpro22.a17.nimons360.ui.family
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,7 +36,7 @@ fun CreateFamilyScreen(navController: NavController) {
         "https://mad.labpro.hmif.dev/assets/family_icon_8.png"
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         // View binding fragment_create_family.xml
         AndroidViewBinding(FragmentCreateFamilyBinding::inflate) {
 

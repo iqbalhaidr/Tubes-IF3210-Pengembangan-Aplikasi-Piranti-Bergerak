@@ -2,7 +2,6 @@ package com.github.labpro22.a17.nimons360
 
 import android.Manifest
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -26,7 +25,6 @@ import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.network.NetworkMonitor
 import com.github.labpro22.a17.nimons360.ui.common.NetworkDisconnectedDialog
-import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 import com.github.labpro22.a17.nimons360.ui.profile.ProfileScreen
@@ -134,7 +132,5 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
                 familyId = familyId
             )
         }
-
-        // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
     }
 }

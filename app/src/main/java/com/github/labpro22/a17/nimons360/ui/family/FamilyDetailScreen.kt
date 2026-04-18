@@ -28,6 +28,7 @@ import java.util.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.ui.text.buildAnnotatedString
@@ -87,7 +88,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
         fetchFamilyDetail()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         AndroidViewBinding(FragmentFamilyDetailBinding::inflate) {
             // Back button
             toolbar.setNavigationOnClickListener {
