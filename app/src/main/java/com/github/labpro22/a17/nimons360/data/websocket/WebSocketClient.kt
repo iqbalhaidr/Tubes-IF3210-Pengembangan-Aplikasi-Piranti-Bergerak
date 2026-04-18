@@ -42,8 +42,10 @@ object WebSocketClient: LiveWebSocket, WebSocketListener() {
 
     private var pingJob: Job? = null
     private const val PING_INTERVAL = 5_000L
+    private var lastToken: TokenManager? = null
 
     override fun openConnection(tokenManager: TokenManager) {
+        lastToken = tokenManager // remember it for reconnects
         if (_connectionState.value is WebSocketState.Connecting
             || _connectionState.value is WebSocketState.Connected) return
 
@@ -66,6 +68,10 @@ object WebSocketClient: LiveWebSocket, WebSocketListener() {
     override fun closeConnection() {
         webSocket?.close(1000, "Client request closure")
         webSocket = null
+    }
+
+    private fun reconnect() {
+        lastToken?.let { openConnection(it) }
     }
 
     override fun ping() {
@@ -121,6 +127,13 @@ object WebSocketClient: LiveWebSocket, WebSocketListener() {
         stopPinging()
         this.webSocket = null
         _connectionState.value = WebSocketState.Error("Connection failed: ${t.message}")
+
+        // Auto-reconnect after delay
+        scope.launch {
+            delay(3000L)
+            Log.d("WebSocketClient", "Attempting reconnect...")
+            reconnect()
+        }
     }
 
     private fun startPinging() {

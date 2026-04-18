@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import androidx.navigation.NavController
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -100,7 +101,8 @@ fun LazyListScope.familyItemGroup(
     headerTitle: String,
     families: List<FamilyUIModel>,
     isPinned: Boolean,
-    emptyMessage: String?
+    emptyMessage: String?,
+    navController: NavController
 ) {
     if (families.isEmpty() && emptyMessage == null)
         return
@@ -153,7 +155,9 @@ fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, navControlle
         shape = shape,
         shadowElevation = 2.dp,
         color = MaterialTheme.colorScheme.surface,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { navController.navigate("family_detail/${family.id}") }  // add this
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -41,6 +41,8 @@ import com.github.labpro22.a17.nimons360.data.websocket.model.MemberPresence
 import com.github.labpro22.a17.nimons360.ui.components.MemberAvatar
 import com.github.labpro22.a17.nimons360.ui.components.OsmMap
 import com.github.labpro22.a17.nimons360.ui.components.ToggleButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 
 
 @Composable
@@ -48,6 +50,11 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     viewModel: MapViewModel
 ) {
+    DisposableEffect(Unit) {
+        viewModel.startTracking()
+        onDispose { viewModel.stopTracking() }
+    }
+
     Box(
         modifier.fillMaxSize()
     ) {
@@ -59,8 +66,12 @@ fun MapScreen(
         val orientation by viewModel.myRotation.collectAsStateWithLifecycle()
         val families by viewModel.families.collectAsStateWithLifecycle()
         val selectedFamilyId by viewModel.selectedFamilyId.collectAsStateWithLifecycle()
+        val myUserId by viewModel.myUserId.collectAsStateWithLifecycle()
 
-        viewModel.loadFamilies()
+//        viewModel.loadFamilies()
+        LaunchedEffect(Unit) {
+            viewModel.loadFamilies()
+        }
 
         OsmMap(
             members = members,
@@ -68,6 +79,7 @@ fun MapScreen(
             focusMember = {userId: Int? -> viewModel.updateFocusedMember(userId)},
             cameraState = viewModel.cameraState,
             onCameraChanged = { viewModel.cameraState = it },
+            myUserId = myUserId,
             orientation = orientation
         )
         Column(modifier.padding(0.dp, 30.dp, 0.dp, 0.dp)) {
