@@ -23,6 +23,7 @@ import kotlinx.serialization.json.buildJsonObject
 import org.osmdroid.util.GeoPoint
 import kotlin.time.Clock
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.websocket.WebSocketState
 
 // Labtek V ITB
 private val SPAWN_POINT = MapCameraState(
@@ -41,7 +42,7 @@ class MapViewModel(
     val myUserId = _myUserId.asStateFlow()
     private var MY_FULL_NAME = ""
     private var MY_EMAIL = ""
-    private val TIMEOUT_MILLIS = 15000L
+    private val TIMEOUT_MILLIS = 5000L
 
     // Cache waktu penerimaan lokal untuk menghindari bug zona waktu / clock skew antar HP
     private val localReceiveTimeCache = mutableMapOf<Int, Long>()
@@ -120,6 +121,39 @@ class MapViewModel(
                     )
                     updatePresence(ownPresenceUpdated)
                 }
+        }
+
+        viewModelScope.launch {
+            websocket.connectionState.collect { state ->
+                Log.d("MapViewModel", "WebSocket state: $state")
+                if (state is WebSocketState.Connected) {
+                    // Re-broadcast own presence immediately on reconnect
+                    repository.ownPresence.value?.let { presence ->
+                        val displayName = MY_FULL_NAME.takeIf { it.isNotBlank() } ?: "Me"
+                        val ownPresenceUpdated = Message.MemberPresenceUpdated(
+                            timestamp = Clock.System.now().toString(),
+                            payload = MemberPresence(
+                                userId = MY_USER_ID,
+                                fullName = displayName,
+                                email = MY_EMAIL,
+                                latitude = presence.latitude,
+                                longitude = presence.longitude,
+                                rotation = presence.rotation,
+                                batteryLevel = presence.batteryLevel,
+                                isCharging = presence.isCharging,
+                                internetStatus = presence.internetStatus,
+                                metadata = buildJsonObject { }
+                            )
+                        )
+                        updatePresence(ownPresenceUpdated)
+                        try {
+                            websocket.updatePresence(presence)
+                        } catch (e: Exception) {
+                            Log.e("MapViewModel", "Failed to re-send presence on reconnect", e)
+                        }
+                    }
+                }
+            }
         }
 
         // Listen on websocket updates
