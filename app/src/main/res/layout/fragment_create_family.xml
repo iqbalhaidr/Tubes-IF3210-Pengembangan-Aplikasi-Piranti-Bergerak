@@ -106,9 +106,10 @@
             android:id="@+id/etFamilyName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="@string/family_name_hint"
             android:inputType="textPersonName"
             android:maxLength="40"
-            android:hint="@string/family_name_hint"
+            android:textColor="@color/subtext"
             tools:ignore="VisualLintTextFieldSize" />
     </com.google.android.material.textfield.TextInputLayout>
 
