@@ -36,7 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import androidx.navigation.NavController
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -101,8 +100,7 @@ fun LazyListScope.familyItemGroup(
     headerTitle: String,
     families: List<FamilyUIModel>,
     isPinned: Boolean,
-    emptyMessage: String?,
-    navController: NavController
+    emptyMessage: String?
 ) {
     if (families.isEmpty() && emptyMessage == null)
         return
