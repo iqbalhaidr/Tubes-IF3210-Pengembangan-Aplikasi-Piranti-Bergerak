@@ -28,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +49,6 @@ import com.github.labpro22.a17.nimons360.data.state.DeviceStateManager
 import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesScreen
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModel
-import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModelFactory
 import com.github.labpro22.a17.nimons360.ui.home.HomeScreen
 import com.github.labpro22.a17.nimons360.ui.home.HomeViewModel
 import com.github.labpro22.a17.nimons360.ui.map.MapScreen
@@ -61,7 +61,6 @@ private data class NavItem(val label: String, val icon: ImageVector)
 fun MainScreen(
     navController: NavController
 ) {
-    val token by TokenManager.tokenFlow.collectAsState(initial = null)
     val userName by TokenManager.userNameFlow.collectAsState(initial = "")
     val context = LocalContext.current
 
@@ -70,19 +69,21 @@ fun MainScreen(
     val deviceStateManager = DeviceStateManager(context)
     val repository = LiveTrackingRepository(deviceStateManager, WebSocketClient)
 
-    val homeViewModel: HomeViewModel = viewModel()
+    val homeViewModel: HomeViewModel = viewModel(
+        factory = HomeViewModel.Factory(apiService)
+    )
     val mapViewModel: MapViewModel = viewModel(
         factory = MapViewModel.Factory(repository, WebSocketClient, deviceStateManager, apiService)
     )
     val familiesViewModel: FamiliesViewModel = viewModel(
-        factory = FamiliesViewModelFactory(familyDao, apiService)
+        factory = FamiliesViewModel.Factory(familyDao, apiService)
     )
 
     LaunchedEffect(Unit) {
         mapViewModel.startTracking()
     }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val navItems = listOf(
         NavItem("Home", Icons.Filled.Home),
         NavItem("Map", Icons.Filled.LocationOn),
@@ -145,13 +146,10 @@ fun MainScreen(
         Box(
             modifier = Modifier.fillMaxSize()
         ) {
-            val currentToken = token ?: return@Box
 
             when (selectedTab) {
                 0 -> HomeScreen(
                     modifier = Modifier.padding(paddingValues),
-                    token = currentToken,
-                    apiService = apiService,
                     viewModel = homeViewModel,
                     onNavigateToFamilyDetail = { familyId ->
                         navController.navigate("family_detail/$familyId")
@@ -171,8 +169,8 @@ fun MainScreen(
 
                 2 -> FamiliesScreen(
                     Modifier.padding(paddingValues),
-                    navController = navController,
-                    viewModel = familiesViewModel
+                    familiesViewModel,
+                    navController
                 )
             }
         }

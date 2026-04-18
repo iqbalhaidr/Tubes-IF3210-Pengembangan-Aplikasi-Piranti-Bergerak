@@ -30,6 +30,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,19 +54,12 @@ import com.github.labpro22.a17.nimons360.data.remote.model.FamilyMember
 
 @Composable
 fun HomeScreen(
-    token: String,
-    apiService: ApiService,
     viewModel: HomeViewModel,
     onNavigateToFamilyDetail: (familyId: Int) -> Unit,
     onSessionExpired: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-    // Fetch data
-    LaunchedEffect(token) {
-        viewModel.loadData(apiService)
-    }
 
     // Listen one-time events from ViewModel
     LaunchedEffect(Unit) {
@@ -76,13 +70,15 @@ fun HomeScreen(
         }
     }
 
-    Box(
+    PullToRefreshBox(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF2F4F8))
+            .background(Color(0xFFF2F4F8)),
+        isRefreshing = uiState.isLoading && uiState.initiallyLoaded,
+        onRefresh = { viewModel.loadData() }
     ) {
         when {
-            uiState.isLoading -> {
+            !uiState.initiallyLoaded -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
 
@@ -98,7 +94,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Button(onClick = { viewModel.loadData(apiService) }) {
+                    Button(onClick = { viewModel.loadData() }) {
                         Text("Coba Lagi")
                     }
                 }

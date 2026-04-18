@@ -7,9 +7,9 @@
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/roundedLogo"
-        android:layout_width="150dp"
-        android:layout_height="150dp"
-        android:layout_marginTop="64dp"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="128dp"
         android:elevation="34dp"
         android:scaleType="centerCrop"
         android:translationZ="2dp"
@@ -27,6 +27,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/roboto_bold"
         android:text="@string/app_name"
+        android:textColor="@color/main_text"
         android:textSize="34sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@+id/textView2"
@@ -41,6 +42,7 @@
         android:layout_marginBottom="32dp"
         android:fontFamily="@font/roboto"
         android:text="@string/login_subtitle"
+        android:textColor="@color/subtext"
         app:layout_constraintBottom_toTopOf="@+id/loginField"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -49,11 +51,13 @@
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/loginField"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="380dp"
+        android:layout_width="340dp"
         android:layout_height="wrap_content"
         android:hint="@string/login_email"
+        app:boxStrokeColor="@color/primary"
         app:hintAnimationEnabled="true"
         app:hintEnabled="true"
+        app:hintTextColor="@color/primary"
         app:layout_constraintBottom_toTopOf="@+id/passwordField"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -64,19 +68,22 @@
             android:id="@+id/emailEdit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textEmailAddress" />
+            android:inputType="textEmailAddress"
+            android:textColor="@color/subtext" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/passwordField"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="380dp"
+        android:layout_width="340dp"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:hint="@string/login_password"
+        app:boxStrokeColor="@color/primary"
         app:endIconMode="password_toggle"
         app:hintAnimationEnabled="true"
         app:hintEnabled="true"
+        app:hintTextColor="@color/primary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/loginField"
@@ -87,13 +94,14 @@
             android:id="@+id/passwordEdit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="textPassword" />
+            android:inputType="textPassword"
+            android:textColor="@color/subtext" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
     <Button
         android:id="@+id/loginButton"
-        android:layout_width="380dp"
+        android:layout_width="340dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:backgroundTint="#1565C0"

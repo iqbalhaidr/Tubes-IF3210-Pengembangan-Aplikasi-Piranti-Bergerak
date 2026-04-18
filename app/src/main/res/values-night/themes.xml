@@ -3,5 +3,6 @@
     <style name="Base.Theme.Nimons360" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/main_text</item>
     </style>
 </resources>
