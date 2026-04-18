@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import androidx.compose.foundation.background
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -50,7 +51,12 @@ fun FamiliesScreen(
     val unpinnedFamily by viewModel.unpinnedFamilies.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
-    Column(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 0.dp)) {
+    Column(
+        modifier = modifier
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 0.dp)
+            .fillMaxSize()
+            .background(Color(246, 245, 248))
+    ) {
         SearchBar(
             searchFamilyQuery,
             { viewModel.updateFamilyQuery(it) },
@@ -152,7 +158,7 @@ fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, navControlle
         onClick = { navController.navigate("family_detail/${family.id}") },
         shape = shape,
         shadowElevation = 2.dp,
-        color = MaterialTheme.colorScheme.surface,
+        color = Color(255, 255, 255),
         modifier = modifier
             .fillMaxWidth()
             .clickable { navController.navigate("family_detail/${family.id}") }  // add this

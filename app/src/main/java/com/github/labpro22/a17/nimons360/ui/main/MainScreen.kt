@@ -93,6 +93,7 @@ fun MainScreen(
     val tabTitles = listOf("Nimons360", "Map", "Families")
 
     Scaffold(
+        containerColor = Color(0xFFF2F4F8),
         topBar = {
             if (selectedTab == 1) return@Scaffold
             TopAppBar(

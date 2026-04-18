@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
             val isConnected by networkMonitor.isConnected.collectAsState(initial = true)
 
             MaterialTheme {
-                Surface(color = MaterialTheme.colorScheme.background) {
+                Surface(color = androidx.compose.ui.graphics.Color(246, 245, 248)) {
                     when (currentState) {
                         "LOADING" -> {
                             SplashScreen()
