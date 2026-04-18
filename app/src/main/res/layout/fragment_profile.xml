@@ -46,8 +46,8 @@
         <!-- Avatar container (FrameLayout for overlay) -->
         <FrameLayout
             android:id="@+id/avatarContainer"
-            android:layout_width="88dp"
-            android:layout_height="88dp"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
             android:layout_marginTop="48dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -55,23 +55,26 @@
 
             <TextView
                 android:id="@+id/tvAvatarInitial"
-                android:layout_width="88dp"
-                android:layout_height="88dp"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="top|start"
                 android:gravity="center"
                 android:textColor="#FFFFFF"
-                android:textSize="36sp"
-                android:textStyle="bold" />
+                android:textSize="40sp"
+                android:textStyle="bold"
+                android:minWidth="96dp"
+                android:minHeight="96dp" />
 
             <ImageView
                 android:id="@+id/btnEditAvatar"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_gravity="bottom|end"
                 android:background="@drawable/bg_circle_white_bordered"
                 android:clickable="true"
                 android:contentDescription="Edit name"
                 android:focusable="true"
-                android:padding="5dp"
+                android:padding="16dp"
                 android:src="@drawable/ic_edit"
                 app:tint="#1565C0" />
 
@@ -83,6 +86,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:importantForAccessibility="no"
             android:textColor="#000000"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -96,7 +100,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="#757575"
+            android:importantForAccessibility="no"
+            android:textColor="#5C5C5C"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -126,7 +131,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="NIM"
-                    android:textColor="#9E9E9E"
+                    android:textColor="#767676"
                     android:textSize="11sp" />
 
                 <TextView
@@ -143,7 +148,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Email"
-                    android:textColor="#9E9E9E"
+                    android:textColor="#767676"
                     android:textSize="11sp" />
 
                 <TextView
@@ -160,7 +165,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Full Name"
-                    android:textColor="#9E9E9E"
+                    android:textColor="#767676"
                     android:textSize="11sp" />
 
                 <TextView
@@ -180,7 +185,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:backgroundTint="#E53935"
+            android:backgroundTint="#C62828"
             android:text="Sign Out"
             android:textColor="#FFFFFF"
             app:cornerRadius="12dp"
@@ -195,7 +200,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:text="© Nimons360"
-            android:textColor="#BDBDBD"
+            android:textColor="#5C5C5C"
             android:textSize="11sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

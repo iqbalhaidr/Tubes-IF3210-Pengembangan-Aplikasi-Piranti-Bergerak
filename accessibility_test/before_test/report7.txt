@@ -1,0 +1,42 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Deskripsi item
+[923,744][1049,870]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item dapat diklik ini: "Pin family" identik dengan 6 item lainnya.
+
+Kontras gambar
+[923,744][1049,870]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,53. Rasio ini didasarkan pada perkiraan warna latar depan #CCCCCC dan perkiraan warna latar belakang #FEF7FF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,957][1049,1083]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,53. Rasio ini didasarkan pada perkiraan warna latar depan #CCCCCC dan perkiraan warna latar belakang #FEF7FF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,1170][1049,1296]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,53. Rasio ini didasarkan pada perkiraan warna latar depan #CCCCCC dan perkiraan warna latar belakang #FEF7FF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,1383][1049,1509]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,53. Rasio ini didasarkan pada perkiraan warna latar depan #CCCCCC dan perkiraan warna latar belakang #FEF7FF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,1602][1049,1728]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,53. Rasio ini didasarkan pada perkiraan warna latar depan #CCCCCC dan perkiraan warna latar belakang #FEF7FF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,2034][1049,2064]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,17. Rasio ini didasarkan pada perkiraan warna latar depan #ECE5ED dan perkiraan warna latar belakang #FEF7FF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar. Item ini mungkin hanya sebagian terlihat dalam container yang dapat di-scroll.
+
+Deskripsi item
+[43,125][271,202]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item tidak dapat diklik ini: "Families" identik dengan 1 item lainnya.
+

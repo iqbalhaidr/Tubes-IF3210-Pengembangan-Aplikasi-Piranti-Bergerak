@@ -1,6 +1,8 @@
 package com.github.labpro22.a17.nimons360.ui.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -196,7 +198,7 @@ private fun SectionHeader(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = Color(0xFF757575),
+        color = Color(0xFF5C5C5C),
         letterSpacing = 0.8.sp,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
     )
@@ -233,7 +235,7 @@ private fun MyFamilyCard(family: Family, onClick: () -> Unit) {
             Text(
                 text = "${family.members.size} members",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF9E9E9E)
+                color = Color(0xFF767676)
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -279,7 +281,9 @@ private fun DiscoverFamilyItem(family: Family, onJoinClick: () -> Unit) {
             shape = RoundedCornerShape(20.dp),
             border = BorderStroke(1.dp, Color(0xFF1565C0)),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-            modifier = Modifier.height(32.dp)
+            modifier = Modifier
+                .height(32.dp)
+                .semantics { contentDescription = "Join ${family.name}" }
         ) {
             Text("Join", color = Color(0xFF1565C0), fontSize = 13.sp)
         }

@@ -20,12 +20,12 @@ private val avatarColors = listOf(
     Color(0xFF1565C0), // biru
     Color(0xFFAD1457), // pink
     Color(0xFF2E7D32), // hijau
-    Color(0xFFF57F17), // amber
+    Color(0xFFBF360C), // oranye gelap
     Color(0xFF6A1B9A), // ungu
     Color(0xFF00695C), // teal
-    Color(0xFFE65100), // oranye
+    Color(0xFF880E4F), // merah marun
     Color(0xFF283593), // indigo
-    Color(0xFF558B2F), // hijau muda
+    Color(0xFF33691E), // hijau tua
     Color(0xFF37474F), // abu-abu biru
 )
 

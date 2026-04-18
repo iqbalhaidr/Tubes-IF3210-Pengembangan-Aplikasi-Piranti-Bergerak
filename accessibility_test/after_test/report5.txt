@@ -1,0 +1,17 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Kontras gambar
+[0,90][147,237]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,70. Rasio ini didasarkan pada perkiraan warna latar depan #CAC4D0 dan perkiraan warna latar belakang #FFFFFF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+com.github.labpro22.a17.nimons360:id/ivFamilyIcon
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 2,57. Rasio ini didasarkan pada perkiraan warna latar depan #E3CFA9 dan perkiraan warna latar belakang #4083CE Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Deskripsi item
+[157,121][380,207]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item tidak dapat diklik ini: "bahsjsb" identik dengan 1 item lainnya.
+

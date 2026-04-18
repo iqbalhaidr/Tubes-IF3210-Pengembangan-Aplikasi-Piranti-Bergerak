@@ -1,0 +1,36 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Label Item
+[0,10][147,157]
+Item ini mungkin tidak memiliki label yang dapat dibaca oleh pembaca layar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvFamilySubtitle
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,16. Rasio ini didasarkan pada perkiraan warna latar depan #1870CC dan perkiraan warna latar belakang #DCEDFF. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvNotMemberBadge
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 3,56. Rasio ini didasarkan pada perkiraan warna latar depan #FFFFFF dan perkiraan warna latar belakang #458BD5. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/btnJoinFamily
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,43. Rasio ini didasarkan pada perkiraan warna latar depan #E6E0E9 dan perkiraan warna latar belakang #1565C0. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Deskripsi item
+[157,41][418,127]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item tidak dapat diklik ini: "keluar ga" identik dengan 1 item lainnya.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/btnJoinFamily
+TextView ini memiliki tinggi tetap dan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/toolbar
+ViewGroup ini memiliki tinggi tetap dan berisi TextView dengan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+

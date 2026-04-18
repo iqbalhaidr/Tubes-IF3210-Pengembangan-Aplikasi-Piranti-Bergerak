@@ -1,0 +1,47 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Deskripsi item
+[844,985][996,1111]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item dapat diklik ini: "Join" identik dengan 4 item lainnya.
+
+Kontras teks
+[42,311][274,358]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,18. Rasio ini didasarkan pada perkiraan warna latar depan #757575 dan perkiraan warna latar belakang #F2F4F8. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[74,638][258,685]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 2,68. Rasio ini didasarkan pada perkiraan warna latar depan #9E9E9E dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar. Item ini mungkin tertutup oleh konten lain yang ada di layar. Pertimbangkan menguji kontras item ini secara manual.
+
+Kontras teks
+[42,890][397,937]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,18. Rasio ini didasarkan pada perkiraan warna latar depan #757575 dan perkiraan warna latar belakang #F2F4F8. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[723,1014][746,1082]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 3,79. Rasio ini didasarkan pada perkiraan warna latar depan #FFFFFF dan perkiraan warna latar belakang #E65100. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar. Item ini mungkin tertutup oleh konten lain yang ada di layar. Pertimbangkan menguji kontras item ini secara manual.
+
+Kontras teks
+[761,1014][796,1082]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,88. Rasio ini didasarkan pada perkiraan warna latar depan #FFFFFF dan perkiraan warna latar belakang #BDBDBD. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[772,1382][784,1450]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 3,79. Rasio ini didasarkan pada perkiraan warna latar depan #FFFFFF dan perkiraan warna latar belakang #E65100. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[721,1748][745,1816]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 2,65. Rasio ini didasarkan pada perkiraan warna latar depan #FFFFFF dan perkiraan warna latar belakang #F57F17. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar. Item ini mungkin tertutup oleh konten lain yang ada di layar. Pertimbangkan menguji kontras item ini secara manual.
+
+Kontras teks
+[766,1748][789,1816]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 3,79. Rasio ini didasarkan pada perkiraan warna latar depan #FFFFFF dan perkiraan warna latar belakang #E65100. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+

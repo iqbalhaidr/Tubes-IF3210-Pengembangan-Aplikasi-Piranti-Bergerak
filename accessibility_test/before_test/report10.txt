@@ -1,0 +1,17 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Deskripsi item
+[844,985][996,1111]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item dapat diklik ini: "Join" identik dengan 4 item lainnya.
+
+Kontras teks
+[772,1382][784,1450]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,09. Rasio ini didasarkan pada perkiraan warna latar depan #F6F5F8 dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[883,1387][958,1446]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,09. Rasio ini didasarkan pada perkiraan warna latar depan #F6F5F8 dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar. Item ini mungkin tertutup oleh konten lain yang ada di layar. Pertimbangkan menguji kontras item ini secara manual.
+

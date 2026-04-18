@@ -1,6 +1,7 @@
 package com.github.labpro22.a17.nimons360.ui.families
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,7 +51,7 @@ fun FamiliesScreen(
     val unpinnedFamily by viewModel.unpinnedFamilies.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
-    Column(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 0.dp)) {
+    Column(modifier = modifier.fillMaxSize().background(Color(0xFFF2F4F8)).padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 0.dp)) {
         SearchBar(
             searchFamilyQuery,
             { viewModel.updateFamilyQuery(it) },
@@ -105,7 +106,7 @@ fun LazyListScope.familyItemGroup(
     if (families.isEmpty() && emptyMessage == null)
         return
     item(key = "${headerTitle}_topSpacer") { Spacer(modifier = Modifier.height(8.dp).animateItem()) }
-    item(key = "${headerTitle}_title") { Text(headerTitle, color = Color.DarkGray, modifier = Modifier.animateItem()) }
+    item(key = "${headerTitle}_title") { Text(headerTitle, color = Color(0xFF5C5C5C), modifier = Modifier.animateItem()) }
     item(key = "${headerTitle}_bottomSpacer") { Spacer(modifier = Modifier.height(8.dp).animateItem()) }
 
     if (families.isEmpty()) {
@@ -113,7 +114,7 @@ fun LazyListScope.familyItemGroup(
             Column(modifier = Modifier.padding(16.dp).fillMaxWidth().animateItem()) {
                 Text(
                     emptyMessage?:"",
-                    color = Color.LightGray,
+                    color = Color(0xFF767676),
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             }
@@ -152,10 +153,8 @@ fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, navControlle
         onClick = { navController.navigate("family_detail/${family.id}") },
         shape = shape,
         shadowElevation = 2.dp,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { navController.navigate("family_detail/${family.id}") }  // add this
+        color = Color.White,
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -169,8 +168,8 @@ fun FamilyItem(family: FamilyUIModel, viewModel: FamiliesViewModel, navControlle
             Text(family.name, Modifier.weight(1f))
             Icon(
                 imageVector = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                contentDescription = if (isPinned) "Unpin family" else "Pin family",
-                tint = if (isPinned) Color(21, 101, 192) else Color.LightGray,
+                contentDescription = if (isPinned) "Unpin ${family.name}" else "Pin ${family.name}",
+                tint = if (isPinned) Color(21, 101, 192) else Color(0xFF757575),
                 modifier = Modifier.clickable { viewModel.togglePin(family.id) }
             )
         }

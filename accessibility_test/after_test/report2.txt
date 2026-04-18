@@ -1,0 +1,7 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/tvAvatarInitial
+TextView ini memiliki ukuran tetap dan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+

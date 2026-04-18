@@ -1,0 +1,7 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Deskripsi item
+[43,125][271,202]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item tidak dapat diklik ini: "Families" identik dengan 1 item lainnya.
+

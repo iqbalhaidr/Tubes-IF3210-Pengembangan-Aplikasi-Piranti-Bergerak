@@ -1,0 +1,61 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Label Item
+[0,10][147,157]
+Item ini mungkin tidak memiliki label yang dapat dibaca oleh pembaca layar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvFamilySubtitle
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,18. Rasio ini didasarkan pada perkiraan warna latar depan #757575 dan perkiraan warna latar belakang #F2F4F8. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvMembersLabel
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,18. Rasio ini didasarkan pada perkiraan warna latar depan #757575 dan perkiraan warna latar belakang #F2F4F8. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvAvatarInitial
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,75. Rasio ini didasarkan pada perkiraan warna latar depan #EEB21C dan perkiraan warna latar belakang #F5F5F5. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvAvatarInitial
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 4,15. Rasio ini didasarkan pada perkiraan warna latar depan #DA4B3D dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvAvatarInitial
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,24. Rasio ini didasarkan pada perkiraan warna latar depan #E7E7E7 dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Kontras teks
+com.github.labpro22.a17.nimons360:id/tvMemberName
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,14. Rasio ini didasarkan pada perkiraan warna latar depan #F0F0F0 dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk meningkatkan rasio kontras teks item ini ke 4,50 atau lebih besar.
+
+Deskripsi item
+[157,41][490,127]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item tidak dapat diklik ini: "Testing a17" identik dengan 1 item lainnya.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/toolbar
+ViewGroup ini memiliki tinggi tetap dan berisi TextView dengan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/cvAvatar
+ViewGroup ini memiliki ukuran tetap dan berisi TextView dengan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/cvAvatar
+ViewGroup ini memiliki ukuran tetap dan berisi TextView dengan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+
+Penskalaan Teks
+com.github.labpro22.a17.nimons360:id/cvAvatar
+ViewGroup ini memiliki ukuran tetap dan berisi TextView dengan teks skalabel.
+Pertimbangkan untuk memodifikasi LayoutParams agar ekspansi teks dapat dilakukan.
+

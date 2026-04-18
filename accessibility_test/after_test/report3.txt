@@ -1,0 +1,11 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Label Item
+[0,1473][1080,1599]
+Item ini mungkin tidak memiliki label yang dapat dibaca oleh pembaca layar.
+
+Target sentuh
+[0,1504][1080,1567]
+Pertimbangkan untuk memperbesar item yang dapat diklik ini.
+Tinggi item ini adalah 24dp. Pertimbangkan agar tinggi target sentuh ini 48dp atau lebih besar
+

@@ -9,10 +9,13 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:background="#FFFFFF"
         app:layout_constraintTop_toTopOf="parent"
         app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="#1C1B1F"
+        app:navigationContentDescription="Kembali"
         app:title="Family Detail"
         app:titleTextColor="#1C1B1F" />
 
@@ -39,8 +42,8 @@
                 android:layout_width="60dp"
                 android:layout_height="60dp"
                 android:layout_marginStart="20dp"
-                android:background="#4083CE"
-                android:padding="0dp"
+                android:background="#FFFFFF"
+                android:padding="4dp"
                 android:scaleType="centerInside"
                 app:layout_constraintBottom_toBottomOf="@+id/bgHeader"
                 app:layout_constraintStart_toStartOf="parent"
@@ -67,6 +70,7 @@
                     android:textSize="20sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/roboto"
+                    android:importantForAccessibility="no"
                     tools:text="Family Name" />
 
                 <TextView
@@ -74,7 +78,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="#DCEDFF"
+                    android:textColor="#FFFFFF"
                     android:textSize="13sp"
                     tools:text="x member(s) • Created mmm yyyy" />
 
@@ -84,7 +88,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_rounded_badge"
-                    android:backgroundTint="#458BD5"
+                    android:backgroundTint="#1A5FA8"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
                     android:text="@string/not_member_badge"
@@ -290,9 +294,11 @@
             <Button
                 android:id="@+id/btnJoinFamily"
                 android:layout_width="match_parent"
-                android:layout_height="49dp"
+                android:layout_height="wrap_content"
+                android:paddingVertical="14dp"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="24dp"
+                android:textColor="#FFFFFF"
                 android:backgroundTint="#1565C0"
                 android:text="@string/join_btn"
                 android:visibility="gone"

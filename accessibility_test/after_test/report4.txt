@@ -1,0 +1,37 @@
+Berikut adalah daftar peluang untuk meningkatkan aksesibilitas Nimons360. Setiap item sesuai dengan area yang diuraikan pada screenshot terlampir.
+
+Kontras gambar
+[923,957][1049,1083]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,09. Rasio ini didasarkan pada perkiraan warna latar depan #E8EAEE dan perkiraan warna latar belakang #F2F4F8 Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,1176][1049,1302]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,10. Rasio ini didasarkan pada perkiraan warna latar depan #F2F4F8 dan perkiraan warna latar belakang #FFFFFF Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras gambar
+[923,1395][1049,1521]
+Pertimbangkan untuk meningkatkan rasio kontras antara latar depan dan latar belakang gambar ini.
+Rasio kontras gambar adalah 1,24. Rasio ini didasarkan pada perkiraan warna latar depan #DBDDE0 dan perkiraan warna latar belakang #F2F4F8 Pertimbangkan untuk meningkatkan rasio ini ke 3,00 atau lebih besar.
+
+Kontras teks
+[189,985][923,1054]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,09. Rasio ini didasarkan pada perkiraan warna latar depan #E8EAEE dan perkiraan warna latar belakang #F2F4F8. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[189,1423][923,1492]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,69. Rasio ini didasarkan pada perkiraan warna latar depan #C5C7CA dan perkiraan warna latar belakang #FFFFFF. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Kontras teks
+[189,1636][923,1705]
+Pertimbangkan untuk meningkatkan latar depan teks item ini ke rasio kontras latar belakang.
+Rasio kontras teks item adalah 1,35. Rasio ini didasarkan pada perkiraan warna latar depan #D2D4D7 dan perkiraan warna latar belakang #F2F4F8. Pertimbangkan untuk menggunakan warna yang menghasilkan rasio kontras yang lebih besar daripada 4,50 untuk teks kecil, atau 3,00 untuk teks besar.
+
+Deskripsi item
+[43,125][271,202]
+Beberapa item memiliki deskripsi yang sama.
+Teks yang dapat diucapkan dari item tidak dapat diklik ini: "Families" identik dengan 1 item lainnya.
+
