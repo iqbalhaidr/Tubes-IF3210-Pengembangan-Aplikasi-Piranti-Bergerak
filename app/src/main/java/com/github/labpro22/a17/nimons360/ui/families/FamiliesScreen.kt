@@ -37,6 +37,7 @@ import coil.compose.AsyncImage
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FamiliesScreen(
+    modifier: Modifier = Modifier,
     viewModel: FamiliesViewModel = viewModel()
 ) {
     val searchFamilyQuery by viewModel.searchFamilyQuery.collectAsStateWithLifecycle()
@@ -44,7 +45,7 @@ fun FamiliesScreen(
     val pinnedFamily by viewModel.pinnedFamilies.collectAsStateWithLifecycle()
     val unpinnedFamily by viewModel.unpinnedFamilies.collectAsStateWithLifecycle()
 
-    Column(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 0.dp)) {
+    Column(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 0.dp)) {
         SearchBar(
             searchFamilyQuery,
             { viewModel.updateFamilyQuery(it) },

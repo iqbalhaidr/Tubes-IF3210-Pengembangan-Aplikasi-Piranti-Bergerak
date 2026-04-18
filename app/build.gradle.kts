@@ -60,6 +60,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation(libs.androidx.navigation.compose)
     implementation("androidx.compose.ui:ui-viewbinding:1.7.0")
+    implementation(libs.androidx.foundation)
+    implementation(libs.material3)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -85,4 +87,5 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation("com.google.android.gms:play-services-location:21.2.0")
+    implementation(libs.osmdroid.android)
 }
