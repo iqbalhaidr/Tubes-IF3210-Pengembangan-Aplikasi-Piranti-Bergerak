@@ -17,10 +17,12 @@ import androidx.compose.ui.unit.dp
 fun ToggleButton(
     text: String,
     isSelected: Boolean,
-    onClick: () -> Unit
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
+        modifier = modifier,
         shape = RoundedCornerShape(8.dp),
         color = if (isSelected) Color(21, 101, 192) else Color.White,
         contentColor = if (isSelected) Color.White else Color.DarkGray,

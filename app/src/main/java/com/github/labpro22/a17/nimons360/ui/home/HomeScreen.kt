@@ -43,29 +43,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.github.labpro22.a17.nimons360.ui.components.MemberAvatar
 import com.github.labpro22.a17.nimons360.data.remote.ApiService
 import com.github.labpro22.a17.nimons360.data.remote.model.Family
 import com.github.labpro22.a17.nimons360.data.remote.model.FamilyMember
 
-// ── Avatar Colors ─────────────────────────────────────────────────
-private val avatarColors = listOf(
-    Color(0xFF1565C0), // biru
-    Color(0xFFAD1457), // pink
-    Color(0xFF2E7D32), // hijau
-    Color(0xFFF57F17), // amber
-    Color(0xFF6A1B9A), // ungu
-    Color(0xFF00695C), // teal
-    Color(0xFFE65100), // oranye
-    Color(0xFF283593), // indigo
-    Color(0xFF558B2F), // hijau muda
-    Color(0xFF37474F), // abu-abu biru
-)
-
-private fun colorForName(name: String): Color {
-    if (name.isEmpty()) return avatarColors[0]
-    val hash = name.fold(0) { acc, c -> acc + c.code }
-    return avatarColors[hash % avatarColors.size]
-}
 
 // ── Main Composable ──────────────────────────────────────────────────────────
 
@@ -354,28 +336,5 @@ private fun MemberAvatarStack(
                 )
             }
         }
-    }
-}
-
-// Member Avatar
-@Composable
-private fun MemberAvatar(name: String, size: Dp, modifier: Modifier = Modifier) {
-    val color = colorForName(name)
-    val initial = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
-
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(color)
-            .border(1.5.dp, Color.White, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = initial,
-            color = Color.White,
-            fontSize = (size.value * 0.42f).sp,
-            fontWeight = FontWeight.Bold
-        )
     }
 }

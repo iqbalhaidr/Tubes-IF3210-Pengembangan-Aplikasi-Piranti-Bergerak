@@ -51,6 +51,7 @@ import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModel
 import com.github.labpro22.a17.nimons360.ui.families.FamiliesViewModelFactory
 import com.github.labpro22.a17.nimons360.ui.home.HomeScreen
 import com.github.labpro22.a17.nimons360.ui.home.HomeViewModel
+import com.github.labpro22.a17.nimons360.ui.map.MapScreen
 import com.github.labpro22.a17.nimons360.ui.map.MapViewModel
 
 private data class NavItem(val label: String, val icon: ImageVector)
@@ -71,7 +72,7 @@ fun MainScreen(
 
     val homeViewModel: HomeViewModel = viewModel()
     val mapViewModel: MapViewModel = viewModel(
-        factory = MapViewModel.Factory(repository)
+        factory = MapViewModel.Factory(repository, WebSocketClient, deviceStateManager, apiService)
     )
     val familiesViewModel: FamiliesViewModel = viewModel(
         factory = FamiliesViewModelFactory(familyDao, apiService)
@@ -92,6 +93,7 @@ fun MainScreen(
 
     Scaffold(
         topBar = {
+            if (selectedTab == 1) return@Scaffold
             TopAppBar(
                 title = {
                     Text(
@@ -131,6 +133,7 @@ fun MainScreen(
             }
         },
         floatingActionButton = {
+            if (selectedTab == 1) return@Scaffold    // Map
             FloatingActionButton(
                 onClick = { navController.navigate("create_family") },
                 containerColor = Color(0xFF1565C0)
@@ -140,14 +143,13 @@ fun MainScreen(
         }
     ) { paddingValues ->
         Box(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxSize()
+            modifier = Modifier.fillMaxSize()
         ) {
             val currentToken = token ?: return@Box
 
             when (selectedTab) {
                 0 -> HomeScreen(
+                    modifier = Modifier.padding(paddingValues),
                     token = currentToken,
                     apiService = apiService,
                     viewModel = homeViewModel,
@@ -162,9 +164,13 @@ fun MainScreen(
                     }
                 )
 
-                // TODO : Map dan Families
-                1 -> PlaceholderScreen("Map — coming soon")
+                1 -> MapScreen(
+                    modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding()),
+                    viewModel = mapViewModel
+                )
+
                 2 -> FamiliesScreen(
+                    Modifier.padding(paddingValues),
                     familiesViewModel
                 )
             }
@@ -187,13 +193,5 @@ private fun UserAvatar(initial: String, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp
         )
-    }
-}
-
-// Placeholder
-@Composable
-private fun PlaceholderScreen(message: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = message, color = Color(0xFF9E9E9E))
     }
 }

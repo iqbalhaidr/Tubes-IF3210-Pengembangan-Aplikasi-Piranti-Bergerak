@@ -11,6 +11,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 
@@ -23,6 +25,9 @@ class LiveTrackingRepository(
 
     private var lastUpdateJob: Job? = null
 
+    private val _ownPresence = MutableStateFlow<Presence?>(null)
+    val ownPresence = _ownPresence.asStateFlow()
+
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(locationResult: LocationResult) {
             Log.d("LiveTrackingRepository", "Live update callback triggered")
@@ -33,16 +38,23 @@ class LiveTrackingRepository(
             lastUpdateJob = scope.launch {
                 val (battery, charging) = deviceStateManager.getBatteryInfo()
 
+                val finalRotation = if (lastLocation.hasBearing() && lastLocation.speed > 0.5) {
+                    lastLocation.bearing.toDouble()
+                } else {
+                    deviceStateManager.currentHeading
+                }
+
                 val presence = Presence(
                     name = "User_XYZ",  // TODO: use actual name
                     latitude = lastLocation.latitude,
                     longitude = lastLocation.longitude,
-                    rotation = lastLocation.bearing.toDouble(),
+                    rotation = finalRotation,
                     batteryLevel = battery,
                     isCharging = charging,
                     internetStatus = deviceStateManager.getInternetStatus(),
                     metadata = buildJsonObject { }
                 )
+                _ownPresence.value = presence
 
                 try {
                     webSocket.updatePresence(presence)

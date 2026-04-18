@@ -9,11 +9,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.Request
@@ -32,8 +33,12 @@ object WebSocketClient: LiveWebSocket, WebSocketListener() {
     override val connectionState = _connectionState.asStateFlow()
 
 
-    private val _memberPresenceUpdated = MutableSharedFlow<Message.MemberPresenceUpdated>()
-    override val memberPresenceUpdated = _memberPresenceUpdated
+    private val _memberPresenceUpdated = MutableSharedFlow<Message.MemberPresenceUpdated>(
+        replay = 0, // Throw old updates
+        extraBufferCapacity = 64,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    override val memberPresenceUpdated = _memberPresenceUpdated.asSharedFlow()
 
     private var pingJob: Job? = null
     private const val PING_INTERVAL = 5_000L
@@ -45,7 +50,6 @@ object WebSocketClient: LiveWebSocket, WebSocketListener() {
         scope.launch {
             try {
                 _connectionState.value = WebSocketState.Connecting
-                val token = tokenManager.tokenFlow.first() ?: return@launch
 
                 val request = Request.Builder()
                     .url(BASE_URL)
