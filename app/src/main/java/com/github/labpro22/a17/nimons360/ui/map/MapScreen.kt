@@ -46,6 +46,7 @@ import androidx.compose.runtime.DisposableEffect
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -365,15 +366,16 @@ private fun MemberSearchDropdown(
     keyboardController: SoftwareKeyboardController?
 ) {
     val results = viewModel.searchResult
-
     if (results.isNotEmpty()) {
-        Column(
+        LazyColumn(
             modifier = modifier
                 .fillMaxWidth()
                 .heightIn(max = 250.dp)
-                .verticalScroll(rememberScrollState())
         ) {
-            results.forEach { member ->
+            itemsIndexed(
+                items = results,
+                key = { _, it -> it.userId }
+            ) { _, member ->
                 ListItem(
                     headlineContent = { Text(member.fullName) },
                     supportingContent = { Text(member.email) },
@@ -382,7 +384,11 @@ private fun MemberSearchDropdown(
                         keyboardController?.hide()
                     }
                 )
-                HorizontalDivider()
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    thickness = 0.5.dp,
+                    color = Color(0xFF49454F).copy(alpha = 0.2f) // Using your grey!
+                )
             }
         }
     }

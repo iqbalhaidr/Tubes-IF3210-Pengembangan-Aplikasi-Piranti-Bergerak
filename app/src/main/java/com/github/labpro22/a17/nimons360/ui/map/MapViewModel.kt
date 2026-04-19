@@ -86,7 +86,7 @@ class MapViewModel(
         } else {
             currentMembers.filter { it.fullName.contains(searchQuery, ignoreCase = true) || it.email.contains(searchQuery, ignoreCase = true) }
         }
-        filtered.take(5)
+        filtered
     }
 
     var isSearchActive by mutableStateOf(false) // Track expansion
