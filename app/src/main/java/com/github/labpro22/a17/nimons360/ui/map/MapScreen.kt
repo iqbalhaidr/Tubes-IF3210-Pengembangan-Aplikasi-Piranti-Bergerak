@@ -68,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.core.content.edit
+import com.github.labpro22.a17.nimons360.ui.components.ZoomEvent
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,6 +90,7 @@ fun MapScreen(
         val focusedMember = remember(focusedMemberId, members) {
             focusedMemberId?.let { id -> members.find {it.userId == id }}
         }
+        var zoomTrigger by remember { mutableStateOf<ZoomEvent?>(null)}
         val orientation by viewModel.myRotation.collectAsStateWithLifecycle()
         val families by viewModel.families.collectAsStateWithLifecycle()
         val selectedFamilyId by viewModel.selectedFamilyId.collectAsStateWithLifecycle()
@@ -120,6 +122,7 @@ fun MapScreen(
             members = members,
             focusedMemberId = focusedMemberId,
             focusMember = {userId: Int? -> viewModel.updateFocusedMember(userId)},
+            zoomEvent = zoomTrigger,
             cameraState = viewModel.cameraState,
             onCameraChanged = { viewModel.cameraState = it },
             myUserId = myUserId,
@@ -204,7 +207,7 @@ fun MapScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FloatingActionButton(
-                    onClick = {  },
+                    onClick = { zoomTrigger = ZoomEvent.In() },
                     containerColor = Color.White,
                     contentColor = Color.DarkGray,
                     modifier = Modifier.size(40.dp)
@@ -213,7 +216,7 @@ fun MapScreen(
                 }
 
                 FloatingActionButton(
-                    onClick = {  },
+                    onClick = { zoomTrigger = ZoomEvent.Out() },
                     containerColor = Color.White,
                     contentColor = Color.DarkGray,
                     modifier = Modifier.size(40.dp)

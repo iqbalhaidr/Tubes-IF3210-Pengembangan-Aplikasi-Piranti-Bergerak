@@ -42,12 +42,18 @@ data class MapCameraState(
     val zoom: Double
 )
 
+sealed class ZoomEvent {
+    data class In(val id: Long = System.currentTimeMillis()) : ZoomEvent()
+    data class Out(val id: Long = System.currentTimeMillis()) : ZoomEvent()
+}
+
 @Composable
 fun OsmMap(
     modifier: Modifier = Modifier,
     members: List<MemberPresence>,
     focusedMemberId: Int?,
     focusMember: (Int?) -> Unit,
+    zoomEvent: ZoomEvent?,
     cameraState: MapCameraState?,
     onCameraChanged: (MapCameraState) -> Unit,
     myUserId: Int,
@@ -93,6 +99,16 @@ fun OsmMap(
             }
 
             overlays.add(MapEventsOverlay(eventsReceiver))
+        }
+    }
+
+    // Zoom trigger
+    LaunchedEffect(zoomEvent) {
+        zoomEvent?.let { event ->
+            when (event) {
+                is ZoomEvent.In -> mapView.controller.zoomIn()
+                is ZoomEvent.Out -> mapView.controller.zoomOut()
+            }
         }
     }
 
