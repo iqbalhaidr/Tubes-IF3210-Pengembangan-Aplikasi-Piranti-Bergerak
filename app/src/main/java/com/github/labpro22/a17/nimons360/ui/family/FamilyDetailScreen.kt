@@ -33,6 +33,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 
 fun formatCreatedDate(rawDate: String?): String {
     if (rawDate == null) return "Unknown Date"
@@ -63,6 +67,9 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
     var joinErrorMsg by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
 
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarHeightPx = with(LocalDensity.current) { statusBarHeight.roundToPx() }
+
     fun fetchFamilyDetail() {
         scope.launch {
             isLoading = true
@@ -90,6 +97,14 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
 
     Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         AndroidViewBinding(FragmentFamilyDetailBinding::inflate) {
+            val params = toolbar.layoutParams as android.view.ViewGroup.MarginLayoutParams
+            params.topMargin = statusBarHeightPx
+            toolbar.layoutParams = params
+
+            toolbar.setNavigationOnClickListener {
+                navController.popBackStack()
+            }
+
             // Back button
             toolbar.setNavigationOnClickListener {
                 navController.popBackStack()
@@ -102,7 +117,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
 
                 val memberCount = family.members.size
                 val formattedDate = formatCreatedDate(family.createdAt)
-                tvFamilySubtitle.text = context.getString(
+                tvFamilySubtitle.text = tvFamilySubtitle.context.getString(
                     com.github.labpro22.a17.nimons360.R.string.family_detail_subtitle,
                     memberCount,
                     formattedDate

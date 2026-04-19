@@ -17,6 +17,10 @@ import com.github.labpro22.a17.nimons360.databinding.FragmentCreateFamilyBinding
 import kotlinx.coroutines.launch
 import coil.load
 import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.platform.LocalDensity
 
 @Composable
 fun CreateFamilyScreen(navController: NavController) {
@@ -36,9 +40,17 @@ fun CreateFamilyScreen(navController: NavController) {
         "https://mad.labpro.hmif.dev/assets/family_icon_8.png"
     )
 
-    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarHeightPx = with(LocalDensity.current) { statusBarHeight.roundToPx() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
         // View binding fragment_create_family.xml
         AndroidViewBinding(FragmentCreateFamilyBinding::inflate) {
+
+            val extraPaddingPx = (26 * btnCancel.resources.displayMetrics.density).toInt()
+            val params = btnCancel.layoutParams as android.view.ViewGroup.MarginLayoutParams
+            params.topMargin = statusBarHeightPx + extraPaddingPx
+            btnCancel.layoutParams = params
 
             // Adapter Grid RecyclerView
             val adapter = FamilyIconAdapter(iconUrls) { clickedUrl ->
