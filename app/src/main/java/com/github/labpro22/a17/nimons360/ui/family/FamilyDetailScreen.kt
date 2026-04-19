@@ -95,7 +95,7 @@ fun FamilyDetailScreen(navController: NavController, tokenManager: TokenManager,
         fetchFamilyDetail()
     }
 
-    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+    Box(modifier = Modifier.fillMaxSize()) {
         AndroidViewBinding(FragmentFamilyDetailBinding::inflate) {
             val params = toolbar.layoutParams as android.view.ViewGroup.MarginLayoutParams
             params.topMargin = statusBarHeightPx
