@@ -44,15 +44,32 @@ import com.github.labpro22.a17.nimons360.ui.components.ToggleButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DockedSearchBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.SearchBarDefaults
 import com.github.labpro22.a17.nimons360.data.remote.HttpProvider
 import com.github.labpro22.a17.nimons360.ui.components.FavLocation
 import androidx.compose.runtime.mutableStateOf
 import org.osmdroid.util.GeoPoint
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.core.content.edit
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
@@ -76,6 +93,7 @@ fun MapScreen(
         val selectedFamilyId by viewModel.selectedFamilyId.collectAsStateWithLifecycle()
         val session by viewModel.session.collectAsStateWithLifecycle()
         val myUserId = session.id
+        val keyboardController = LocalSoftwareKeyboardController.current
 
         val context = LocalContext.current
         val sharedPrefs = remember { context.getSharedPreferences("fav_prefs", Context.MODE_PRIVATE) }
@@ -84,7 +102,7 @@ fun MapScreen(
             val jsonStr = sharedPrefs.getString("favs_${myUserId}", "[]") ?: "[]"
             val list = try {
                 HttpProvider.json.decodeFromString<List<FavLocation>>(jsonStr)
-            } catch(e: Exception) { emptyList() }
+            } catch(_: Exception) { emptyList() }
             mutableStateOf(list)
         }
 
@@ -115,14 +133,55 @@ fun MapScreen(
                 editFavNameInput = fav.name
             }
         )
-        Column(modifier.padding(0.dp, 30.dp, 0.dp, 0.dp)) {
-//            SearchBar(
-//                "",
-//                {},
-//                hint = "Search location or member...",
-//                modifier = Modifier.padding(8.dp, 16.dp, 8.dp, 0.dp),
-//                backgroundColor = Color(255, 255, 255)
-//            )
+        Column(modifier
+            .padding(0.dp, 30.dp, 0.dp, 0.dp)
+            .align(Alignment.TopCenter)) {
+            // Search bar
+            val onExpandedChange = {status: Boolean ->
+                if (!status) keyboardController?.hide() else keyboardController?.show()
+                viewModel.onSearchActiveChange(status)
+            }
+            val colors1 = SearchBarDefaults.colors()
+            val colors2 = SearchBarDefaults.inputFieldColors(
+                cursorColor = Color(0xFF49454F),
+                focusedLeadingIconColor = Color(0xFF49454F),
+                focusedTrailingIconColor = Color(0xFF49454F),
+                focusedTextColor = Color.Black
+            )
+            DockedSearchBar(
+                inputField = {
+                    SearchBarDefaults.InputField(
+                        query = viewModel.searchQuery,
+                        onQueryChange = { viewModel.onSearchQueryChange(it) },
+                        onSearch = { keyboardController?.hide() },
+                        expanded = viewModel.isSearchActive,
+                        onExpandedChange = onExpandedChange,
+                        placeholder = { Text("Search family members...") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        trailingIcon = {
+                                if (viewModel.isSearchActive) {
+                                    IconButton(onClick = {
+                                        if (viewModel.searchQuery.isNotEmpty()) viewModel.onSearchQueryChange("")
+                                        else onExpandedChange(false)
+                                    }) {
+                                        Icon(Icons.Default.Close, contentDescription = null)
+                                    }
+                                }
+                            },
+                        colors = colors2,
+                    )
+                },
+                expanded = viewModel.isSearchActive,
+                onExpandedChange = onExpandedChange,
+                modifier = Modifier.padding(top = 16.dp, start = 8.dp, end = 8.dp),
+                shape = SearchBarDefaults.dockedShape,
+                colors = colors1,
+                tonalElevation = SearchBarDefaults.TonalElevation,
+                shadowElevation = SearchBarDefaults.ShadowElevation,
+                content = { MemberSearchDropdown(viewModel = viewModel, keyboardController = keyboardController) },
+            )
+
+            // Filter button
             FamilyFilter(
                 modifier = Modifier.padding(0.dp, 8.dp),
                 families = families,
@@ -130,6 +189,7 @@ fun MapScreen(
                 selectFamilyId = viewModel::selectFamily
             )
         }
+
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -299,7 +359,37 @@ fun MapScreen(
 }
 
 @Composable
-fun FamilyFilter(
+private fun MemberSearchDropdown(
+    modifier: Modifier = Modifier,
+    viewModel: MapViewModel,
+    keyboardController: SoftwareKeyboardController?
+) {
+    val results = viewModel.searchResult
+
+    if (results.isNotEmpty()) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(max = 250.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            results.forEach { member ->
+                ListItem(
+                    headlineContent = { Text(member.fullName) },
+                    supportingContent = { Text(member.email) },
+                    modifier = Modifier.clickable {
+                        viewModel.updateFocusedMember(member.userId)
+                        keyboardController?.hide()
+                    }
+                )
+                HorizontalDivider()
+            }
+        }
+    }
+}
+
+@Composable
+private fun FamilyFilter(
     modifier: Modifier = Modifier,
     families: List<Family>,
     selectedFamilyId: Int?,
@@ -332,7 +422,7 @@ fun FamilyFilter(
 }
 
 @Composable
-fun MemberStatus(
+private fun MemberStatus(
     modifier: Modifier = Modifier,
     memberPresence: MemberPresence
 ) {
@@ -364,7 +454,9 @@ fun MemberStatus(
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 val icons = arrayOf("\uD83D\uDD0B", "\uD83D\uDCCD", "\uD83C\uDF10")
@@ -385,9 +477,13 @@ fun MemberStatus(
                 repeat(3) { i ->
                     Card(
                         colors = infoCardColors,
-                        modifier = Modifier.weight(1F).fillMaxHeight()
+                        modifier = Modifier
+                            .weight(1F)
+                            .fillMaxHeight()
                     ) {
-                        Column(modifier = Modifier.padding(12.dp).fillMaxWidth()) {
+                        Column(modifier = Modifier
+                            .padding(12.dp)
+                            .fillMaxWidth()) {
                             Text(icons[i], style = LocalTextStyle.current.copy(fontSize = 16.sp))
                             when (i) {
                                 1 -> {

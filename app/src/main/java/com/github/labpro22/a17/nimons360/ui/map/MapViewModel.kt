@@ -1,6 +1,10 @@
 package com.github.labpro22.a17.nimons360.ui.map
 
 import android.util.Log
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -71,6 +75,24 @@ class MapViewModel(
     private val _selectedFamilyId = MutableStateFlow<Int?>(null)
     val selectedFamilyId = _selectedFamilyId.asStateFlow()
 
+    // === Search State
+    var searchQuery by mutableStateOf("")
+        private set
+
+    val searchResult by derivedStateOf {
+        val currentMembers = _members.value
+        val filtered = if (searchQuery.isBlank()) {
+            currentMembers
+        } else {
+            currentMembers.filter { it.fullName.contains(searchQuery, ignoreCase = true) || it.email.contains(searchQuery, ignoreCase = true) }
+        }
+        filtered.take(5)
+    }
+
+    var isSearchActive by mutableStateOf(false) // Track expansion
+        private set
+
+
     init {
         websocket.openConnection(tokenManager)
 
@@ -117,33 +139,9 @@ class MapViewModel(
 
         viewModelScope.launch {
             websocket.connectionState.collect { state ->
-                Log.d("MapViewModel", "WebSocket state: $state")
                 if (state is WebSocketState.Connected) {
-                    // Re-broadcast own presence immediately on reconnect
-                    repository.ownPresence.value?.let { presence ->
-                        val currentSession = session.value
-                        val displayName = currentSession.name.takeIf { it.isNotBlank() } ?: "Me"
-                        val ownPresenceUpdated = Message.MemberPresenceUpdated(
-                            timestamp = Clock.System.now().toString(),
-                            payload = MemberPresence(
-                                userId = currentSession.id,
-                                fullName = displayName,
-                                email = currentSession.email,
-                                latitude = presence.latitude,
-                                longitude = presence.longitude,
-                                rotation = presence.rotation,
-                                batteryLevel = presence.batteryLevel,
-                                isCharging = presence.isCharging,
-                                internetStatus = presence.internetStatus,
-                                metadata = buildJsonObject { }
-                            )
-                        )
-                        updatePresence(ownPresenceUpdated)
-                        try {
-                            websocket.updatePresence(presence)
-                        } catch (e: Exception) {
-                            Log.e("MapViewModel", "Failed to re-send presence on reconnect", e)
-                        }
+                    repository.ownPresence.value?.let { lastKnownPresence ->
+                        websocket.updatePresence(lastKnownPresence)
                     }
                 }
             }
@@ -193,6 +191,7 @@ class MapViewModel(
     // === Presence
     fun updateFocusedMember(userId: Int?) {
         _focusedMemberId.value = userId
+        isSearchActive = false
     }
 
     private fun updatePresence(presence: Message.MemberPresenceUpdated) {
@@ -254,6 +253,13 @@ class MapViewModel(
     fun selectFamily(familyId: Int?) {
         _selectedFamilyId.value = familyId
         syncMembersFlow()
+    }
+
+    fun onSearchQueryChange(newQuery: String) {
+        searchQuery = newQuery
+    }
+    fun onSearchActiveChange(active: Boolean) {
+        isSearchActive = active
     }
 
     // ===

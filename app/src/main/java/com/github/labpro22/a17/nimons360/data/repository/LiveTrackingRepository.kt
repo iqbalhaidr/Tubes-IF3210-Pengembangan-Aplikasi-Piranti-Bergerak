@@ -46,23 +46,8 @@ class LiveTrackingRepository(
                     deviceStateManager.currentHeading.value
                 }
 
-                var myName = "Me"
-                try {
-                    val token = TokenManager.tokenFlow.first()
-                    if (token.isNotBlank()) {
-                        val parts = token.split(".")
-                        if (parts.size >= 2) {
-                            val payload = String(android.util.Base64.decode(parts[1], android.util.Base64.DEFAULT))
-                            val extractedName = org.json.JSONObject(payload).optString("fullName", "")
-                            if (extractedName.isNotBlank()) {
-                                myName = extractedName
-                            }
-                        }
-                    }
-                } catch (_: Exception) {}
-
                 val presence = Presence(
-                    name = myName,
+                    name = TokenManager.sessionFlow.value.name,
                     latitude = lastLocation.latitude,
                     longitude = lastLocation.longitude,
                     rotation = finalRotation,
