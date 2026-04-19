@@ -36,12 +36,16 @@ import kotlinx.serialization.Serializable
 data class FavLocation(val name: String, val lat: Double, val lon: Double)
 
 const val INITIAL_ZOOM = 18.5
-const val POINTER_PHASE = 90.0
 
 data class MapCameraState(
     val center: GeoPoint,
     val zoom: Double
 )
+
+sealed class ZoomEvent {
+    data class In(val id: Long = System.currentTimeMillis()) : ZoomEvent()
+    data class Out(val id: Long = System.currentTimeMillis()) : ZoomEvent()
+}
 
 @Composable
 fun OsmMap(
@@ -49,6 +53,7 @@ fun OsmMap(
     members: List<MemberPresence>,
     focusedMemberId: Int?,
     focusMember: (Int?) -> Unit,
+    zoomEvent: ZoomEvent?,
     cameraState: MapCameraState?,
     onCameraChanged: (MapCameraState) -> Unit,
     myUserId: Int,
@@ -94,6 +99,16 @@ fun OsmMap(
             }
 
             overlays.add(MapEventsOverlay(eventsReceiver))
+        }
+    }
+
+    // Zoom trigger
+    LaunchedEffect(zoomEvent) {
+        zoomEvent?.let { event ->
+            when (event) {
+                is ZoomEvent.In -> mapView.controller.zoomIn()
+                is ZoomEvent.Out -> mapView.controller.zoomOut()
+            }
         }
     }
 
@@ -164,7 +179,7 @@ fun OsmMap(
                 avatar.position = position
 
                 if (member.userId != myUserId) {
-                    pointer.rotation = member.rotation.toFloat() + POINTER_PHASE.toFloat()
+                    pointer.rotation = -member.rotation.toFloat()
                     avatar.rotation = 0f
                 }
             }
@@ -181,7 +196,7 @@ fun OsmMap(
             }
 
             markersMap[myUserId]?.let { (pointer, avatar) ->
-                pointer.rotation = orientation.toFloat() + POINTER_PHASE.toFloat()
+                pointer.rotation = -orientation.toFloat()
                 avatar.rotation = 0f
             }
 

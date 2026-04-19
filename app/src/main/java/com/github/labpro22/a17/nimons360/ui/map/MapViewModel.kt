@@ -1,6 +1,10 @@
 package com.github.labpro22.a17.nimons360.ui.map
 
 import android.util.Log
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -23,7 +27,11 @@ import kotlinx.serialization.json.buildJsonObject
 import org.osmdroid.util.GeoPoint
 import kotlin.time.Clock
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.auth.UserSession
 import com.github.labpro22.a17.nimons360.data.websocket.WebSocketState
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 
 // Labtek V ITB
 private val SPAWN_POINT = MapCameraState(
@@ -35,24 +43,21 @@ class MapViewModel(
     private val repository: LiveTrackingRepository,
     private val websocket: LiveWebSocket,
     private val deviceState: DeviceStateManager,
-    private val apiService: ApiService
+    private val apiService: ApiService,
+    private val tokenManager: TokenManager
 ): ViewModel() {
-    private var MY_USER_ID = 0
-    private val _myUserId = MutableStateFlow(0)
-    val myUserId = _myUserId.asStateFlow()
-    private var MY_FULL_NAME = ""
-    private var MY_EMAIL = ""
+    val session: StateFlow<UserSession> = tokenManager.sessionFlow
+        .stateIn(scope = viewModelScope, started = SharingStarted.WhileSubscribed(5000), initialValue = UserSession())
+
     private val TIMEOUT_MILLIS = 5000L
 
-    // Cache waktu penerimaan lokal untuk menghindari bug zona waktu / clock skew antar HP
     private val localReceiveTimeCache = mutableMapOf<Int, Long>()
 
     private val _isLive = MutableStateFlow(false)
 
     // === Device state
     var cameraState: MapCameraState? = SPAWN_POINT
-    private val _myRotation = MutableStateFlow(0.0)
-    val myRotation = _myRotation.asStateFlow()
+    val myRotation: StateFlow<Double> = deviceState.currentHeading
 
     // === Presence state
     private val _focusedMemberId = MutableStateFlow<Int?>(null)
@@ -70,28 +75,40 @@ class MapViewModel(
     private val _selectedFamilyId = MutableStateFlow<Int?>(null)
     val selectedFamilyId = _selectedFamilyId.asStateFlow()
 
-    init {
-        websocket.openConnection(TokenManager)
+    // === Search State
+    var searchQuery by mutableStateOf("")
+        private set
 
-        // 1. Ekstrak Data User
+    val searchResult by derivedStateOf {
+        val currentMembers = _members.value
+        val filtered = if (searchQuery.isBlank()) {
+            currentMembers
+        } else {
+            currentMembers.filter { it.fullName.contains(searchQuery, ignoreCase = true) || it.email.contains(searchQuery, ignoreCase = true) }
+        }
+        filtered
+    }
+
+    var isSearchActive by mutableStateOf(false) // Track expansion
+        private set
+
+
+    init {
+        websocket.openConnection(tokenManager)
+
         viewModelScope.launch {
             try {
                 val response = apiService.getMe().data
-                MY_USER_ID = response.id
-                _myUserId.value = response.id
-                MY_FULL_NAME = response.fullName
-                MY_EMAIL = response.email
-            } catch (e: Exception) {
-                Log.e("MapViewModel", "Gagal mengambil profil", e)
-                MY_FULL_NAME = "Me" // Fallback aman agar UI tidak memunculkan "?"
-            }
+                tokenManager.saveUserInfo(response.id, response.fullName, response.email)
+            } catch (_: Exception) { }
         }
 
         viewModelScope.launch {
             repository.ownPresence
                 .filterNotNull()
                 .collect { presence ->
-                    if (MY_USER_ID == 0) return@collect  // Wait until profile is loaded
+                    val currentSession = session.value
+                    if (currentSession.id == 0) return@collect  // Wait until profile is loaded
 
                     if (cameraState == null) {
                         cameraState = MapCameraState(
@@ -100,16 +117,13 @@ class MapViewModel(
                         )
                     }
 
-                    // Pastikan tidak mengirim teks kosong
-                    val displayName = MY_FULL_NAME.takeIf { it.isNotBlank() } ?: "Me"
-
-                    // Gunakan data dinamis, bukan hardcode "John MAD"
+                    val displayName = currentSession.name.takeIf { it.isNotBlank() } ?: "Me"
                     val ownPresenceUpdated = Message.MemberPresenceUpdated(
                         timestamp = Clock.System.now().toString(),
                         payload = MemberPresence(
-                            userId = MY_USER_ID,
+                            userId = currentSession.id,
                             fullName = displayName,
-                            email = MY_EMAIL,
+                            email = currentSession.email,
                             latitude = presence.latitude,
                             longitude = presence.longitude,
                             rotation = presence.rotation,
@@ -125,32 +139,9 @@ class MapViewModel(
 
         viewModelScope.launch {
             websocket.connectionState.collect { state ->
-                Log.d("MapViewModel", "WebSocket state: $state")
                 if (state is WebSocketState.Connected) {
-                    // Re-broadcast own presence immediately on reconnect
-                    repository.ownPresence.value?.let { presence ->
-                        val displayName = MY_FULL_NAME.takeIf { it.isNotBlank() } ?: "Me"
-                        val ownPresenceUpdated = Message.MemberPresenceUpdated(
-                            timestamp = Clock.System.now().toString(),
-                            payload = MemberPresence(
-                                userId = MY_USER_ID,
-                                fullName = displayName,
-                                email = MY_EMAIL,
-                                latitude = presence.latitude,
-                                longitude = presence.longitude,
-                                rotation = presence.rotation,
-                                batteryLevel = presence.batteryLevel,
-                                isCharging = presence.isCharging,
-                                internetStatus = presence.internetStatus,
-                                metadata = buildJsonObject { }
-                            )
-                        )
-                        updatePresence(ownPresenceUpdated)
-                        try {
-                            websocket.updatePresence(presence)
-                        } catch (e: Exception) {
-                            Log.e("MapViewModel", "Failed to re-send presence on reconnect", e)
-                        }
+                    repository.ownPresence.value?.let { lastKnownPresence ->
+                        websocket.updatePresence(lastKnownPresence)
                     }
                 }
             }
@@ -159,7 +150,6 @@ class MapViewModel(
         // Listen on websocket updates
         viewModelScope.launch {
             websocket.memberPresenceUpdated.collect { presenceUpdate ->
-                Log.d("MapViewModel", "📍 Received presence from userId=${presenceUpdate.payload.userId}, name=${presenceUpdate.payload.fullName}")
                 updatePresence(presenceUpdate)
             }
         }
@@ -170,27 +160,20 @@ class MapViewModel(
                 delay(1000)
                 val now = System.currentTimeMillis()
 
+                val currentSession = session.value
                 val changed = presenceCache.entries.removeIf { (id, _) ->
-                    // Ambil waktu dari komputer lokal kita, BUKAN dari HP pengirim
                     val lastUpdate = localReceiveTimeCache[id] ?: 0L
-                    id != MY_USER_ID && (now - lastUpdate) > TIMEOUT_MILLIS
+                    id != currentSession.id && (now - lastUpdate) > TIMEOUT_MILLIS
                 }
 
                 if (changed) syncMembersFlow()
             }
         }
-
-        viewModelScope.launch {
-            deviceState.getOrientationFlow().collect { rotation ->
-                _myRotation.value = rotation
-            }
-        }
     }
 
-    // 4. TUTUP KONEKSI SAAT KELUAR DARI MAP
     override fun onCleared() {
         stopTracking()
-        websocket.closeConnection() // Jangan lupa diputus agar tidak boros baterai
+        websocket.closeConnection()
         super.onCleared()
     }
 
@@ -203,19 +186,17 @@ class MapViewModel(
     fun stopTracking() {
         _isLive.value = false
         repository.stopLiveTracking()
-        deviceState.startOrientationUpdates()
     }
 
     // === Presence
     fun updateFocusedMember(userId: Int?) {
         _focusedMemberId.value = userId
-        deviceState.stopOrientationUpdates()
+        isSearchActive = false
     }
 
     private fun updatePresence(presence: Message.MemberPresenceUpdated) {
         val id = presence.payload.userId
         presenceCache[id] = presence
-        // Catat jam berapa KITA menerima datanya
         localReceiveTimeCache[id] = System.currentTimeMillis()
         syncMembersFlow()
     }
@@ -234,22 +215,19 @@ class MapViewModel(
             null
         }
 
-        Log.d("MapViewModel", "👥 members count=${presenceCache.size}")
-
         // Filter members with expired update
         _members.value = presenceCache.values
             .filter { update ->
                 val userId = update.payload.userId
-                // val lastUpdate = Instant.parse(update.timestamp).toEpochMilliseconds()
-                // Gunakan cache lokal, jangan Instant.parse(update.timestamp)
                 val lastUpdate = localReceiveTimeCache[userId] ?: 0L
+                val myUserId = session.value.id
 
                 // Filter out inactive
-                val isActive = (now - lastUpdate) < TIMEOUT_MILLIS || userId == MY_USER_ID
+                val isActive = (now - lastUpdate) < TIMEOUT_MILLIS || userId == myUserId
 
                 // Filter out non family member if filter is active
                 val isAllowedByFilter = when {
-                    userId == MY_USER_ID -> true
+                    userId == myUserId -> true
                     allowedUserIds == null -> true
                     else -> userId in allowedUserIds
                 }
@@ -265,6 +243,7 @@ class MapViewModel(
             try {
                 val response = apiService.getMyFamilies().data
                 _families.value = response
+                syncMembersFlow()
             } catch (e: Exception) {
                 Log.e("MapViewModel", "Failed to load families", e)
             }
@@ -276,18 +255,20 @@ class MapViewModel(
         syncMembersFlow()
     }
 
+    fun onSearchQueryChange(newQuery: String) {
+        searchQuery = newQuery
+    }
+    fun onSearchActiveChange(active: Boolean) {
+        isSearchActive = active
+    }
+
     // ===
 
-//    override fun onCleared() {
-//        stopTracking()
-//        super.onCleared()
-//    }
-
-    class Factory(private val repo: LiveTrackingRepository, private val websocket: LiveWebSocket, private val deviceState: DeviceStateManager, private val apiService: ApiService) : ViewModelProvider.Factory {
+    class Factory(private val repo: LiveTrackingRepository, private val websocket: LiveWebSocket, private val deviceState: DeviceStateManager, private val apiService: ApiService, private val tokenManager: TokenManager) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(MapViewModel::class.java)) {
                 @Suppress("UNCHECKED_CAST")
-                return MapViewModel(repo, websocket, deviceState, apiService) as T
+                return MapViewModel(repo, websocket, deviceState, apiService, tokenManager) as T
             }
             throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

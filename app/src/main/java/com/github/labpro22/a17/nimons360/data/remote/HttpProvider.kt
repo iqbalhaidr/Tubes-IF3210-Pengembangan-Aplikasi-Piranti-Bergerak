@@ -1,5 +1,6 @@
 package com.github.labpro22.a17.nimons360.data.remote
 
+import android.util.Log
 import com.github.labpro22.a17.nimons360.BuildConfig
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import kotlinx.coroutines.flow.first
@@ -28,9 +29,10 @@ object HttpProvider {
 
         val authInterceptor = Interceptor { chain ->
             val token = runBlocking { TokenManager.tokenFlow.first() }
+            Log.d("HttpProvider", "Token $token end")
 
             val request = chain.request().newBuilder()
-                .apply { if (token != null) addHeader("Authorization", "Bearer $token") }
+                .apply { if (token != "") addHeader("Authorization", "Bearer $token") }
                 .build()
             chain.proceed(request)
         }

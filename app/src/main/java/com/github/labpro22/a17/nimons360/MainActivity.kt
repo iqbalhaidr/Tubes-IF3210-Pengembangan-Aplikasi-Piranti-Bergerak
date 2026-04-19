@@ -2,7 +2,7 @@ package com.github.labpro22.a17.nimons360
 
 import android.Manifest
 import android.os.Bundle
-import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -26,7 +26,6 @@ import androidx.navigation.compose.rememberNavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import com.github.labpro22.a17.nimons360.data.network.NetworkMonitor
 import com.github.labpro22.a17.nimons360.ui.common.NetworkDisconnectedDialog
-import com.github.labpro22.a17.nimons360.data.websocket.WebSocketClient
 import com.github.labpro22.a17.nimons360.ui.login.LoginScreen
 import com.github.labpro22.a17.nimons360.ui.main.MainScreen
 import com.github.labpro22.a17.nimons360.ui.profile.ProfileScreen
@@ -83,6 +82,10 @@ class MainActivity : ComponentActivity() {
     ) { permissions ->
         val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
         val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+
+        if (!coarseGranted && !fineGranted) {
+            Toast.makeText(this, "Location permission is required", Toast.LENGTH_LONG)
+        }
     }
 
     private fun checkAndRequestPermissions() {
@@ -134,7 +137,5 @@ fun AppNavigation(tokenManager: TokenManager, isTokenValid: Boolean) {
                 familyId = familyId
             )
         }
-
-        // TODO: tambah routes lain (family_detail/{id}, create_family, profile)
     }
 }

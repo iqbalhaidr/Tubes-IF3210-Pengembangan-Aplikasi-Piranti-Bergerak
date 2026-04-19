@@ -17,9 +17,9 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class DeviceStateManager(context: Context): SensorEventListener {
     private val appContext = context.applicationContext
@@ -27,10 +27,13 @@ class DeviceStateManager(context: Context): SensorEventListener {
     private val MIN_UPDATE_INTERVAL = 1_000L
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    private val rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+    private val accelerometerReading = FloatArray(3)
+    private val magnetometerReading = FloatArray(3)
+    private val rotationMatrix = FloatArray(9)
+    private val orientationAngles = FloatArray(3)
 
-    private var _currentHeading = 0.0
-    val currentHeading: Double get() = _currentHeading
+    private val _currentHeading = MutableStateFlow(0.0)
+    val currentHeading: StateFlow<Double> = _currentHeading.asStateFlow()
 
     // === Location
     @SuppressLint("MissingPermission")
@@ -59,8 +62,21 @@ class DeviceStateManager(context: Context): SensorEventListener {
 
     // === Orientation Sensor
     fun startOrientationUpdates() {
-        rotationSensor?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.also { accelerometer ->
+            sensorManager.registerListener(
+                this,
+                accelerometer,
+                SensorManager.SENSOR_DELAY_NORMAL,
+                SensorManager.SENSOR_DELAY_UI
+            )
+        }
+        sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)?.also { magneticField ->
+            sensorManager.registerListener(
+                this,
+                magneticField,
+                SensorManager.SENSOR_DELAY_NORMAL,
+                SensorManager.SENSOR_DELAY_UI
+            )
         }
     }
 
@@ -68,40 +84,30 @@ class DeviceStateManager(context: Context): SensorEventListener {
         sensorManager.unregisterListener(this)
     }
 
-    override fun onSensorChanged(event: SensorEvent) {
-        if (event.sensor.type == Sensor.TYPE_ROTATION_VECTOR) {
-            val rotationMatrix = FloatArray(9)
-            SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-            val orientation = FloatArray(3)
-            SensorManager.getOrientation(rotationMatrix, orientation)
 
-            // convert azimuth from radians to degrees (-180 to 180)
-            val azimuth = Math.toDegrees(orientation[0].toDouble())
-            _currentHeading = (azimuth + 360) % 360 // Normalize to 0-360
+    override fun onSensorChanged(event: SensorEvent) {
+        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
+            System.arraycopy(event.values, 0, accelerometerReading, 0, accelerometerReading.size)
+        } else if (event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD) {
+            System.arraycopy(event.values, 0, magnetometerReading, 0, magnetometerReading.size)
         }
+        updateOrientationAngle()
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
-    fun getOrientationFlow(): Flow<Double> = callbackFlow {
-        val listener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                if (event.sensor.type == Sensor.TYPE_ROTATION_VECTOR) {
-                    val rotationMatrix = FloatArray(9)
-                    SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-                    val orientation = FloatArray(3)
-                    SensorManager.getOrientation(rotationMatrix, orientation)
+    fun updateOrientationAngle() {
+        SensorManager.getRotationMatrix(
+            rotationMatrix,
+            null,
+            accelerometerReading,
+            magnetometerReading
+        )
+        SensorManager.getOrientation(rotationMatrix, orientationAngles)
+        // "orientationAngles" now has up-to-date information.
 
-                    val azimuth = Math.toDegrees(orientation[0].toDouble())
-                    val normalized = (azimuth + 360) % 360
-                    trySend(normalized)
-                }
-            }
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-        }
-
-        sensorManager.registerListener(listener, rotationSensor, SensorManager.SENSOR_DELAY_UI)
-        awaitClose { sensorManager.unregisterListener(listener) }
+        val azimuthDeg = Math.toDegrees(orientationAngles[0].toDouble())
+        _currentHeading.value = (azimuthDeg + 360) % 360
     }
 
     // Other device status

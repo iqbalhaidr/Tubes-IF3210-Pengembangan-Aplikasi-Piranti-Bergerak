@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
+import com.github.labpro22.a17.nimons360.data.auth.UserSession
 import com.github.labpro22.a17.nimons360.data.local.DatabaseModule
 import com.github.labpro22.a17.nimons360.data.remote.RetrofitClient
 import com.github.labpro22.a17.nimons360.data.repository.LiveTrackingRepository
@@ -61,7 +62,7 @@ private data class NavItem(val label: String, val icon: ImageVector)
 fun MainScreen(
     navController: NavController
 ) {
-    val userName by TokenManager.userNameFlow.collectAsState(initial = "")
+    val userSession by TokenManager.sessionFlow.collectAsState(UserSession())
     val context = LocalContext.current
 
     val apiService = RetrofitClient.getInstance()
@@ -73,7 +74,7 @@ fun MainScreen(
         factory = HomeViewModel.Factory(apiService)
     )
     val mapViewModel: MapViewModel = viewModel(
-        factory = MapViewModel.Factory(repository, WebSocketClient, deviceStateManager, apiService)
+        factory = MapViewModel.Factory(repository, WebSocketClient, deviceStateManager, apiService, TokenManager)
     )
     val familiesViewModel: FamiliesViewModel = viewModel(
         factory = FamiliesViewModel.Factory(familyDao, apiService)
@@ -106,7 +107,7 @@ fun MainScreen(
                 },
                 actions = {
                     UserAvatar(
-                        initial = userName.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                        initial = userSession.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                         modifier = Modifier
                             .padding(end = 12.dp)
                             .clickable { navController.navigate("profile") }

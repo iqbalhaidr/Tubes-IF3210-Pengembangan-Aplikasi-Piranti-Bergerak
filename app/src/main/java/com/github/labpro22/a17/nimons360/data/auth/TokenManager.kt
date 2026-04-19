@@ -7,44 +7,82 @@ import com.github.labpro22.a17.nimons360.data.security.CryptoManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import android.util.Base64
-import android.util.Log
 import androidx.datastore.core.DataStore
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.stateIn
 import org.json.JSONObject
+
+data class UserSession(
+    val id: Int = 0,
+    val name: String = "",
+    val email: String = "",
+    val token: String = ""
+)
 
 private val Context.dataStore by preferencesDataStore(name = "auth_prefs")
 
 object TokenManager {
-    private var dataStore: DataStore<Preferences>? = null
+    private lateinit var dataStore: DataStore<Preferences>
     private val cryptoManager = CryptoManager()
     private val jwtKey = stringPreferencesKey("encrypted_jwt")
+    private val userIdKey = stringPreferencesKey("user_id")
     private val userNameKey = stringPreferencesKey("user_name")
     private val userEmailKey = stringPreferencesKey("user_email")
 
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private lateinit var _sessionFlow: StateFlow<UserSession>
+
     fun init(context: Context) {
-        if (dataStore == null) {
-            dataStore = context.applicationContext.dataStore
+        dataStore = context.applicationContext.dataStore
+
+        _sessionFlow = dataStore.data.map { prefs ->
+            UserSession(
+                id = prefs[userIdKey]?.toInt() ?: 0,
+                name = prefs[userNameKey] ?: "",
+                email = prefs[userEmailKey] ?: "",
+                token = decryptToken(prefs[jwtKey])
+            )}.distinctUntilChanged()
+            .stateIn(
+                scope = scope,
+                started = SharingStarted.Eagerly,
+                initialValue = UserSession()
+            )
+    }
+
+    val sessionFlow: StateFlow<UserSession>
+        get() = _sessionFlow
+
+    val tokenFlow: Flow<String>
+        get() = sessionFlow.map { it.token }.distinctUntilChanged()
+
+    suspend fun saveUserSession(id: Int, name: String, email: String, rawToken: String) {
+        val encrypted = cryptoManager.encrypt(rawToken)
+        val base64 = Base64.encodeToString(encrypted, Base64.NO_WRAP)
+
+        dataStore.edit { prefs ->
+            prefs[jwtKey] = base64
+            prefs[userIdKey] = id.toString()
+            prefs[userNameKey] = name
+            prefs[userEmailKey] = email
         }
     }
 
-    suspend fun saveToken(token: String) {
-        val encrypted = cryptoManager.encrypt(token)
-        val base64 = Base64.encodeToString(encrypted, Base64.DEFAULT)
-        dataStore?.edit { it[jwtKey] = base64 }
+    suspend fun saveUserInfo(id: Int, name: String, email: String) {
+        dataStore.edit { prefs ->
+            prefs[userIdKey] = id.toString()
+            prefs[userNameKey] = name
+            prefs[userEmailKey] = email
+        }
     }
 
-    val tokenFlow: Flow<String?>
-        get() = dataStore?.data?.map { prefs ->
-            prefs[jwtKey]?.let { base64 ->
-                try {
-                    val encrypted = Base64.decode(base64, Base64.NO_WRAP)
-                    cryptoManager.decrypt(encrypted)
-                } catch (e: Exception) {
-                    Log.e("TokenManager", "Decryption failed", e)
-                    null
-                }
-            }
-        } ?: flowOf(null)
+    suspend fun clearSession() {
+        dataStore.edit { it.clear() }   // Clear everything
+    }
 
     fun isTokenValid(token: String?): Boolean {
         if (token.isNullOrBlank()) return false
@@ -67,21 +105,14 @@ object TokenManager {
         }
     }
 
-    suspend fun saveUserInfo(name: String, email: String) {
-        dataStore?.edit {
-            it[userNameKey] = name
-            it[userEmailKey] = email
+    private fun decryptToken(base64: String?): String {
+        if (base64 == null) return ""
+        return try {
+            val encrypted = Base64.decode(base64, Base64.NO_WRAP)
+            cryptoManager.decrypt(encrypted)
+        } catch (_: Exception) {
+            ""
         }
-    }
-
-    val userNameFlow: Flow<String>
-        get() = dataStore?.data?.map { prefs -> prefs[userNameKey] ?: "" } ?: flowOf("")
-
-    val userEmailFlow: Flow<String>
-        get() = dataStore?.data?.map { prefs -> prefs[userEmailKey] ?: "" } ?: flowOf("")
-
-    suspend fun clearToken() {
-        dataStore?.edit { it.remove(jwtKey) }
     }
 
     /**
@@ -96,7 +127,7 @@ object TokenManager {
             val payload = String(Base64.decode(parts[1], Base64.DEFAULT))
             val jsonObject = JSONObject(payload)
             jsonObject.getString("email")
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }

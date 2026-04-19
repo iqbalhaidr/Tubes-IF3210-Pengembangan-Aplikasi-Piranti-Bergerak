@@ -15,10 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
-import android.util.Base64
 import com.github.labpro22.a17.nimons360.data.auth.TokenManager
 import kotlinx.coroutines.flow.first
-import org.json.JSONObject
 
 class LiveTrackingRepository(
     private val deviceStateManager: DeviceStateManager,
@@ -45,26 +43,11 @@ class LiveTrackingRepository(
                 val finalRotation = if (lastLocation.hasBearing() && lastLocation.speed > 0.5) {
                     lastLocation.bearing.toDouble()
                 } else {
-                    deviceStateManager.currentHeading
+                    deviceStateManager.currentHeading.value
                 }
 
-                var myName = "Me"
-                try {
-                    val token = TokenManager.tokenFlow.first()
-                    if (!token.isNullOrBlank()) {
-                        val parts = token.split(".")
-                        if (parts.size >= 2) {
-                            val payload = String(android.util.Base64.decode(parts[1], android.util.Base64.DEFAULT))
-                            val extractedName = org.json.JSONObject(payload).optString("fullName", "")
-                            if (extractedName.isNotBlank()) {
-                                myName = extractedName
-                            }
-                        }
-                    }
-                } catch (e: Exception) {}
-
                 val presence = Presence(
-                    name = myName,
+                    name = TokenManager.sessionFlow.value.name,
                     latitude = lastLocation.latitude,
                     longitude = lastLocation.longitude,
                     rotation = finalRotation,
@@ -87,11 +70,13 @@ class LiveTrackingRepository(
 
     fun startLiveTracking() {
         Log.d("LiveTrackingRepository", "Start live tracking")
+        deviceStateManager.startOrientationUpdates()
         deviceStateManager.startLocationUpdates(UPDATE_INTERVAL, locationCallback)
     }
 
     fun stopLiveTracking() {
         Log.d("LiveTrackingRepository", "Stopped live tracking")
         deviceStateManager.stopLocationUpdates(locationCallback)
+        deviceStateManager.stopOrientationUpdates()
     }
 }
